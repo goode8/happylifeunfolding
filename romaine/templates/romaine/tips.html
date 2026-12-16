@@ -1,0 +1,117 @@
+{% extends "romaine/base.html" %}
+{% block content %}
+<h2>{{ place.name }}</h2>
+<p>Sorted for: <strong>{{ top }}</strong> first.</p>
+{% if diet_summary %}<p>Your food rules: {{ diet_summary }} <a href="{% url 'romaine:diet' %}">Change</a></p>{% endif %}
+
+{# ---------- 1. Tips: words to say, nothing to add ---------- #}
+<section id="tips">
+  <h3>💡 Tips for here</h3>
+  <p>Just say these. Nothing to add.</p>
+  {% for row in top_tips %}{% include "romaine/_tip_card.html" %}{% endfor %}
+  {% if more_tips %}
+  <details id="more-tips">
+    <summary>See all tips ({{ more_tips|length }} more)</summary>
+    {% for row in more_tips %}{% include "romaine/_tip_card.html" %}{% endfor %}
+  </details>
+  {% endif %}
+</section>
+
+{# ---------- 2. Build your plate ---------- #}
+<section id="plate">
+  <h3>🍽️ Build your plate</h3>
+  {% include "romaine/_plate.html" %}
+  {% if plate.summary %}<p>{{ plate.summary }}</p>{% endif %}
+
+  <p data-carbs="{{ plate.carb_servings }}"><strong>Carbs: about {{ plate.carb_label }} of {{ plate.carb_target }} servings<a href="#carb-note" class="footnote-mark" aria-label="How carbs are counted">*</a></strong>
+     (about {{ plate.carb_grams }}g of {{ plate.carb_target_grams }}g)</p>
+  {% if plate.carb_over_line %}<p data-carbs-over>{{ plate.carb_over_line }}</p>{% endif %}
+
+  {% if plate.star %}
+  <p data-star-picked><strong>⭐ Special occasion treat: {{ plate.star.name }}.</strong> {{ plate.star_line }}</p>
+  {% endif %}
+
+  {% if plate.on_plate %}
+  <p>On it: {% for t in plate.on_plate %}{{ t.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+  {% endif %}
+
+  {% if not plate.is_empty %}
+  {% for part in plate.missing %}
+    <div data-missing="{{ part.key }}">
+      <p><strong>Missing: {{ part.name }}</strong><br>{{ part.line }}</p>
+      {% if part.fix %}
+      <form method="post" action="{% url 'romaine:tip_toggle' place.slug %}">
+        {% csrf_token %}
+        <input type="hidden" name="from" value="plate">
+        <p>Try: <strong>{{ part.fix.tip.name }}</strong> — “{{ part.fix.tip.say_this }}”</p>
+        <button type="submit" class="plate-button" name="tip" value="{{ part.fix.tip.pk }}" data-fix="{{ part.fix.tip.name }}">Add it</button>
+      </form>
+      {% endif %}
+    </div>
+  {% endfor %}
+  {% endif %}
+
+  {% for note in plate.notes %}<p><strong>{{ note }}</strong></p>{% endfor %}
+
+  <h4 id="food">Tap to add to your plate</h4>
+  {% for row in food_rows %}
+  <section id="tip-{{ row.r.tip.pk }}" class="food-card" data-tip="{{ row.r.tip.name }}" data-food-tip
+           {% if row.r.off_limits and not row.picked %}data-off-limits{% endif %}>
+    <h3>{{ row.r.tip.name }}</h3>
+    <p>Say: “{{ row.r.tip.say_this }}”</p>
+    <p>{{ row.r.tip.reason }}</p>
+    <p><small>Helps: {{ row.r.helps_label }}</small></p>
+    {% if row.r.carb_line %}<p><small data-carb-line>Carbs: {{ row.r.carb_line }}</small></p>{% endif %}
+    {% if row.r.sugar_note %}<p><em>{{ row.r.sugar_note }}</em></p>{% endif %}
+    {% if row.r.carb_warning %}<p><strong>{{ row.r.carb_warning }}</strong></p>{% endif %}
+    {% if row.r.food_note %}<p><small>{{ row.r.food_note }}</small></p>{% endif %}
+    {% if row.r.yes_note %}<p><small>{{ row.r.yes_note }}</small></p>{% endif %}
+    {% if row.r.light_note %}<p><small data-light>⭐ {{ row.r.light_note }}</small></p>{% endif %}
+    {% if row.blocked_by %}
+      <p><button type="button" disabled>Can't pick with “{{ row.blocked_by.name }}”</button></p>
+    {% elif row.r.off_limits and not row.picked %}
+      <form method="post" action="{% url 'romaine:tip_toggle' place.slug %}">
+        {% csrf_token %}
+        <input type="hidden" name="exception" value="1">
+        <button type="submit" class="exception-button" name="tip" value="{{ row.r.tip.pk }}"
+                data-exception>Make an exception</button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'romaine:tip_toggle' place.slug %}">
+        {% csrf_token %}
+        <button type="submit" class="plate-button" name="tip" value="{{ row.r.tip.pk }}"{% if row.picked %} data-picked{% endif %}>
+          {% if row.picked %}✓ On my plate (tap to remove){% else %}Add to my plate{% endif %}
+        </button>
+      </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  {% if stars %}
+  <details class="star-section" id="stars"{% if plate.star %} open{% endif %}>
+    <summary>⭐ Special occasion?</summary>
+    <p>Birthdays, holidays, the big days. Not a Tuesday. Pick one treat and enjoy every bite.
+       Romaine will keep the rest of the meal light.</p>
+    {% for s in stars %}
+    <section id="tip-{{ s.r.tip.pk }}" data-star="{{ s.r.tip.name }}">
+      <h3>⭐ {{ s.r.tip.name }}</h3>
+      <p>Say: “{{ s.r.tip.say_this }}”</p>
+      <p>{{ s.r.tip.reason }}</p>
+      {% if s.r.carb_line %}<p><small>Carbs: {{ s.r.carb_line }}</small></p>{% endif %}
+      <form method="post" action="{% url 'romaine:tip_toggle' place.slug %}">
+        {% csrf_token %}
+        <button type="submit" class="star-button" name="tip" value="{{ s.r.tip.pk }}"{% if s.picked %} data-picked{% endif %}>
+          {% if s.picked %}⭐ My treat (tap to remove){% else %}Make it my treat{% endif %}
+        </button>
+      </form>
+    </section>
+    {% endfor %}
+  </details>
+  {% endif %}
+</section>
+
+<p class="nav-links"><a href="{% url 'romaine:places' %}">← Some other place</a>
+   <a href="{% url 'romaine:rank' %}">Change priorities</a>
+   <a href="{% url 'romaine:diet' %}">Change diet</a></p>
+<p id="carb-note" class="footnote"><small>{{ plate.carb_note }}</small></p>
+{% endblock %}

@@ -1,0 +1,153 @@
+/* Romaine Calm: phone-first, origami-flat.
+   Bold outlines, flat colors, no gradients. Shadows are flat "paper folds",
+   never blurred. All text is checked for contrast on its background. */
+
+:root {
+  --coral: #F28482;
+  --blush: #F5CAC3;
+  --blush-soft: #FBE4E0;
+  --sage: #84A59D;
+  --gold: #F6BD60;
+  --gold-soft: #FDF1DC;
+  --cream: #F7EDE2;
+  --paper: #FFFDFB;
+  --ink: #2a1f1f;
+  --ink-soft: #5a4a48;      /* secondary text: 6.9:1 or better on every card */
+  --grey: #d9d6d5;
+  --blue: #9CC3E4;          /* the "next step" color: 8.6:1 with ink text */
+
+  --radius: 16px;
+  --radius-sm: 12px;
+  --line: 2.5px solid var(--ink);
+  --fold: 3px 3px 0 var(--ink);       /* flat paper shadow */
+  --fold-sm: 2px 2px 0 var(--ink);
+  --tap: 56px;                        /* minimum tap target */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Raleway', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One phone-width column, 16px side gutter, centered on bigger screens. */
+header, main, footer { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+
+header { padding-top: 20px; padding-bottom: 4px; }
+header h1 {
+  margin: 0;
+  font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+header .logo { width: 30px; height: auto; flex: none; }
+
+main { padding-bottom: 24px; }
+
+h2 { font-size: 1.75rem; line-height: 1.2; margin: 16px 0 8px; }
+h3 { font-size: 1.2rem; line-height: 1.3; margin: 12px 0 6px; }
+h4 { font-size: 1.05rem; margin: 20px 0 8px; }
+p { margin: 8px 0; }
+small { font-size: .9rem; color: var(--ink-soft); }
+
+a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+footer {
+  padding-top: 16px; padding-bottom: 32px;
+  border-top: 2px dashed var(--ink); margin-top: 8px;
+  font-size: .9rem; color: var(--ink-soft);
+}
+
+/* ---------- Buttons ---------- */
+button, .btn {
+  font: inherit; font-weight: 700; font-size: 1.05rem; color: var(--ink);
+  min-height: var(--tap); padding: 0 20px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--paper); border: var(--line); border-radius: var(--radius-sm);
+  box-shadow: var(--fold-sm); cursor: pointer; text-decoration: none;
+  transition: transform .08s ease, box-shadow .08s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active:not(:disabled), .btn:active {
+  transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink);
+}
+button:disabled { opacity: .45; box-shadow: none; cursor: default; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* The big "next step" button: full width, blue. */
+.btn-next, .diet button[type=submit] {
+  width: 100%; min-height: 60px; margin: 16px 0 8px;
+  font-size: 1.15rem; background: var(--blue); box-shadow: var(--fold);
+}
+.plate-button { background: var(--sage); }
+.plate-button[data-picked] { background: var(--paper); }
+.star-button { background: var(--gold); }
+.exception-button { background: var(--grey); font-weight: 600; }
+
+/* Little row of links at the bottom of a page. */
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 8px; }
+.nav-links a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  border: 2px solid var(--ink); border-radius: 999px; background: var(--paper);
+  font-weight: 600; font-size: .95rem; text-decoration: none;
+}
+
+/* ---------- Cards ---------- */
+.card, .tip-card, .food-card, .rank-card, .diet fieldset, .star-section, .place-link {
+  background: var(--paper); border: var(--line); border-radius: var(--radius);
+  box-shadow: var(--fold);
+}
+.tip-card, .food-card { padding: 6px 16px 14px; margin: 0 0 14px; }
+.tip-card { background: var(--blush-soft); }
+.tip-card h3, .food-card h3 { margin-top: 10px; }
+.star-section { background: var(--gold-soft); padding: 2px 16px 12px; margin: 20px 0; }
+.star-section > section { border-top: 2px dashed var(--ink); padding-top: 4px; }
+
+/* "Never" cards fade; their button stays readable. */
+[data-off-limits] > :not(form) { opacity: .45; }
+[data-off-limits] { box-shadow: none; }
+
+/* ---------- Open/close boxes ---------- */
+details > summary {
+  list-style: none; font-size: 1.15rem; font-weight: 700; min-height: var(--tap);
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before {
+  content: "▸"; font-size: 1.4rem; line-height: 1; transition: transform .15s ease;
+}
+details[open] > summary::before { transform: rotate(90deg); }
+
+/* ---------- Plate ---------- */
+#plate svg { display: block; width: min(72vw, 260px); height: auto; margin: 8px auto 12px; }
+[data-missing] {
+  border: 2px dashed var(--ink); border-radius: var(--radius-sm);
+  padding: 4px 14px 14px; margin: 12px 0; background: var(--paper);
+}
+[data-carbs] { font-size: 1.05rem; }
+.footnote-mark { text-decoration: none; padding: 0 2px; }
+.footnote { margin-top: 16px; }
+
+/* ---------- Places list ---------- */
+.place-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
+.place-link {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 64px; padding: 0 18px; text-decoration: none;
+  font-size: 1.15rem; font-weight: 700;
+}
+.place-link::after { content: "›"; font-size: 1.8rem; line-height: 1; }
+.place-link:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+
+/* ---------- Screen-reader only ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

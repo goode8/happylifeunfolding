@@ -50,7 +50,11 @@ INSTALLED_APPS = [
     "tia_phylo",
     "tia_players",
     "tia_taxonomy",
+    "romaine",
 ]
+
+# Romaine Calm: change the app's display name here and it changes everywhere.
+ROMAINE_CALM_NAME = "Romaine Calm"
 DATABASE_ROUTERS = ['tia_phylo.routers.PhyloRouter']
 
 

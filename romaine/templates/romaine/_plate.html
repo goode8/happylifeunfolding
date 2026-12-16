@@ -1,0 +1,21 @@
+{# The plate: veg half on the left, starch top-right, protein bottom-right. #}
+{% with veg=plate.parts.0 starch=plate.parts.1 protein=plate.parts.2 %}
+<svg viewBox="0 0 200 200" width="240" height="240" role="img"
+     aria-label="Your plate. Vegetables: {{ veg.filled|yesno:'filled,empty' }}. Starch: {{ starch.filled|yesno:'filled,empty' }}. Protein: {{ protein.filled|yesno:'filled,empty' }}.">
+  <circle cx="100" cy="100" r="96" fill="#F7EDE2" stroke="#2a1f1f" stroke-width="4"/>
+  <path d="M100,12 A88,88 0 0,0 100,188 Z" data-part="veg"{% if veg.filled %} data-filled{% endif %}
+        fill="{% if veg.filled %}#84A59D{% else %}#F7EDE2{% endif %}" stroke="#2a1f1f" stroke-width="3"
+        {% if not veg.filled %}stroke-dasharray="6 5"{% endif %}/>
+  <path d="M100,100 L100,12 A88,88 0 0,1 188,100 Z" data-part="starch"{% if starch.filled %} data-filled{% endif %}
+        fill="{% if starch.filled %}#F6BD60{% else %}#F7EDE2{% endif %}" stroke="#2a1f1f" stroke-width="3"
+        {% if not starch.filled %}stroke-dasharray="6 5"{% endif %}/>
+  <path d="M100,100 L188,100 A88,88 0 0,1 100,188 Z" data-part="protein"{% if protein.filled %} data-filled{% endif %}
+        fill="{% if protein.filled %}#F28482{% else %}#F7EDE2{% endif %}" stroke="#2a1f1f" stroke-width="3"
+        {% if not protein.filled %}stroke-dasharray="6 5"{% endif %}/>
+  <g fill="#2a1f1f" font-family="Raleway, sans-serif" font-weight="700" font-size="13" text-anchor="middle">
+    <text x="56" y="104">Veg{% if veg.filled %} ✓{% endif %}</text>
+    <text x="138" y="62">Starch{% if starch.filled %} ✓{% endif %}</text>
+    <text x="138" y="148">Protein{% if protein.filled %} ✓{% endif %}</text>
+  </g>
+</svg>
+{% endwith %}

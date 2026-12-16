@@ -1,0 +1,10 @@
+{% extends "romaine/base.html" %}
+{% block content %}
+<h2>Where are you eating?</h2>
+<ul class="place-list">
+  {% for place in places %}
+  <li><a class="place-link" href="{% url 'romaine:place_tips' place.slug %}" data-place="{{ place.slug }}">{{ place.name }}</a></li>
+  {% endfor %}
+</ul>
+<p class="nav-links"><a href="{% url 'romaine:diet' %}">← How do you eat?</a></p>
+{% endblock %}

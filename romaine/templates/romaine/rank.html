@@ -1,0 +1,68 @@
+{% extends "romaine/base.html" %}
+{% load static %}
+{% block head %}
+<style>
+  .rank-help { font-size: 1.2rem; }
+  .rank-end { font-weight: 700; margin: 12px 0 8px; }
+  /* grid-auto-rows: 1fr makes every card as tall as the tallest one. */
+  .rank-list { list-style: none; margin: 0; padding: 0;
+               display: grid; grid-auto-rows: 1fr; gap: 12px; }
+  .rank-card { display: grid; grid-template-columns: 48px 1fr 60px; align-items: center;
+               gap: 8px; padding: 10px; }
+  .rank-card.is-chosen { background: var(--blush); }
+  .rank-card.is-ghost { opacity: .4; }
+  .handle { align-self: stretch; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; cursor: grab; touch-action: none; user-select: none;
+            border-right: 2px dashed var(--ink); }
+  .rank-label { display: block; font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; }
+  .rank-note { display: block; margin-top: 6px; font-style: italic; }
+  .rank-moves { display: flex; flex-direction: column; gap: 6px; }
+  .rank-moves button { width: 60px; min-height: 52px; padding: 0; font-size: 1.3rem;
+                       background: var(--cream); }
+  .rank-moves button:disabled { opacity: .25; }
+  .no-js .handle { visibility: hidden; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>What matters most to you today?</h2>
+<p class="rank-help" id="rank-help">Drag the cards by ≡, or tap ▲ ▼. Most important on top.</p>
+
+<p class="rank-end">Most important</p>
+<ul class="rank-list" id="ranking" aria-describedby="rank-help">
+  {% for card in cards %}
+  <li class="rank-card" data-priority="{{ card.key }}" data-label="{{ card.label }}">
+    <span class="handle" aria-hidden="true" title="Drag to move">≡</span>
+    <span>
+      <span class="rank-label">{{ card.label }}</span>
+      {% if card.key == "sugar" %}
+        <span class="rank-note" data-sugar-note{% if not sugar_note %} hidden{% endif %}>{{ sugar_note }}</span>
+      {% endif %}
+    </span>
+    <form class="rank-moves" method="post" action="{% url 'romaine:rank_move' %}">
+      {% csrf_token %}
+      <input type="hidden" name="priority" value="{{ card.key }}">
+      <button type="submit" name="direction" value="up" aria-label="Move {{ card.label }} up"
+              {% if card.is_first %}disabled{% endif %}>▲</button>
+      <button type="submit" name="direction" value="down" aria-label="Move {{ card.label }} down"
+              {% if card.is_last %}disabled{% endif %}>▼</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+<p class="rank-end">Least</p>
+<p class="sr-only" id="rank-live" aria-live="polite"></p>
+
+<form id="rank-order-form" method="post" action="{% url 'romaine:rank_order' %}" hidden>{% csrf_token %}</form>
+<form id="rank-reset-form" method="post" action="{% url 'romaine:rank_reset' %}"{% if not changed %} hidden{% endif %}>
+  {% csrf_token %}
+  <button type="submit">Back to the usual order</button>
+</form>
+
+<a class="btn btn-next" href="{% url 'romaine:diet' %}">Next: How do you eat? →</a>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'romaine/vendor/Sortable-1.15.2.min.js' %}"></script>
+<script src="{% static 'romaine/rank.js' %}"></script>
+{% endblock %}

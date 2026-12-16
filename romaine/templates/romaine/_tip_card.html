@@ -1,0 +1,16 @@
+<section id="tip-{{ row.r.tip.pk }}" class="tip-card" data-tip="{{ row.r.tip.name }}" data-say-tip
+         {% if row.r.off_limits %}data-off-limits{% endif %}>
+  <h3>💡 {{ row.r.tip.name }}</h3>
+  {% if row.r.tip.is_reminder %}
+  <p data-reminder>Tell yourself: “{{ row.r.tip.say_this|cut:"(To yourself) " }}”</p>
+  {% else %}
+  <p>Say: “{{ row.r.tip.say_this }}”</p>
+  {% endif %}
+  <p>{{ row.r.tip.reason }}</p>
+  <p><small>Helps: {{ row.r.helps_label }}</small></p>
+  {% if row.r.carb_line %}<p><small data-carb-line>Carbs: {{ row.r.carb_line }}</small></p>{% endif %}
+  {% if row.r.carb_warning %}<p><strong>{{ row.r.carb_warning }}</strong></p>{% endif %}
+  {% if row.r.food_note %}<p><small>{{ row.r.food_note }}</small></p>{% endif %}
+  {% if row.r.yes_note %}<p><small>{{ row.r.yes_note }}</small></p>{% endif %}
+  {% if row.r.light_note %}<p><small data-light>⭐ {{ row.r.light_note }}</small></p>{% endif %}
+</section>

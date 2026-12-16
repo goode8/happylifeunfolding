@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 144" role="img" aria-labelledby="romaine-logo-title">
+  <title id="romaine-logo-title">Romaine Calm: a folded paper romaine leaf</title>
+  <!-- Folded-paper romaine leaf: light on the right, shade on the left, a pale rib
+       down the middle, ruffled edges. Same family as the sister logos. -->
+  <g transform="rotate(7 50 80)">
+    <g stroke="#2a1f1f" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+      <polygon points="50,24 50,6 63,13" fill="#C2D6CB"/>
+      <polygon points="50,24 63,13 68,22" fill="#9DB9AC"/>
+      <polygon points="50,24 68,22 80,30" fill="#C2D6CB"/>
+      <polygon points="50,24 80,30 50,46" fill="#9DB9AC"/>
+      <polygon points="50,46 80,30 79,40" fill="#C2D6CB"/>
+      <polygon points="50,46 79,40 88,52" fill="#9DB9AC"/>
+      <polygon points="50,46 88,52 82,62" fill="#C2D6CB"/>
+      <polygon points="50,46 82,62 50,70" fill="#9DB9AC"/>
+      <polygon points="50,70 82,62 86,76" fill="#C2D6CB"/>
+      <polygon points="50,70 86,76 78,86" fill="#9DB9AC"/>
+      <polygon points="50,70 78,86 76,100" fill="#C2D6CB"/>
+      <polygon points="50,70 76,100 50,98" fill="#9DB9AC"/>
+      <polygon points="50,98 76,100 66,108" fill="#C2D6CB"/>
+      <polygon points="50,98 66,108 58,122" fill="#9DB9AC"/>
+      <polygon points="50,98 58,122 50,116" fill="#C2D6CB"/>
+      <polygon points="50,24 50,6 37,13" fill="#84A59D"/>
+      <polygon points="50,24 37,13 32,22" fill="#6C9086"/>
+      <polygon points="50,24 32,22 20,30" fill="#84A59D"/>
+      <polygon points="50,24 20,30 50,46" fill="#6C9086"/>
+      <polygon points="50,46 20,30 21,40" fill="#84A59D"/>
+      <polygon points="50,46 21,40 12,52" fill="#6C9086"/>
+      <polygon points="50,46 12,52 18,62" fill="#84A59D"/>
+      <polygon points="50,46 18,62 50,70" fill="#6C9086"/>
+      <polygon points="50,70 18,62 14,76" fill="#84A59D"/>
+      <polygon points="50,70 14,76 22,86" fill="#6C9086"/>
+      <polygon points="50,70 22,86 24,100" fill="#84A59D"/>
+      <polygon points="50,70 24,100 50,98" fill="#6C9086"/>
+      <polygon points="50,98 24,100 34,108" fill="#84A59D"/>
+      <polygon points="50,98 34,108 42,122" fill="#6C9086"/>
+      <polygon points="50,98 42,122 50,116" fill="#84A59D"/>
+      <polygon points="50,10 52,98 58,122 55,138 45,138 42,122 48,98" fill="#E3ECCB"/>
+    </g>
+    <polygon fill="none" stroke="#2a1f1f" stroke-width="4.5" stroke-linejoin="round"
+             points="50,6 63,13 68,22 80,30 79,40 88,52 82,62 86,76 78,86 76,100 66,108 58,122 55,138 45,138 42,122 34,108 24,100 22,86 14,76 18,62 12,52 21,40 20,30 32,22 37,13"/>
+  </g>
+</svg>
