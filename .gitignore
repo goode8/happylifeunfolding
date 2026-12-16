@@ -108,3 +108,7 @@ tia_game/management/
 
 # Developer notes (local only)
 DOCS.md
+# Romaine Calm ships its migrations: they load the starter places and tips.
+!romaine/__init__.py
+!romaine/migrations/
+!romaine/migrations/*.py
