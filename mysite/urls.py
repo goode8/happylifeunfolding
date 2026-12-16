@@ -56,7 +56,7 @@ urlpatterns = [
 
     path("accounts/", include("django.contrib.auth.urls")),
     path("tiatrex/", include("tia_core.urls")),
-    path("romainecalm/", include("romaine.urls")),
+    path("eat/", include("romaine.urls")),   # Romaine Calm
     path("", include("core.urls")),
     path(f"{SECRET_ADMIN_URL_PATH}/", admin.site.urls),
 ]

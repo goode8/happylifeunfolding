@@ -10,7 +10,7 @@ urlpatterns = [
     path("order/", views.rank_order, name="rank_order"),
     path("reset/", views.rank_reset, name="rank_reset"),
     path("how-you-eat/", views.diet, name="diet"),
-    path("eat/", views.places, name="places"),
-    path("eat/<slug:slug>/", views.place_tips, name="place_tips"),
-    path("eat/<slug:slug>/pick/", views.tip_toggle, name="tip_toggle"),
+    path("places/", views.places, name="places"),
+    path("places/<slug:slug>/", views.place_tips, name="place_tips"),
+    path("places/<slug:slug>/pick/", views.tip_toggle, name="tip_toggle"),
 ]

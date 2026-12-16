@@ -182,7 +182,7 @@ PLAIN_STATIC = override_settings(STORAGES={
 @PLAIN_STATIC
 class RankScreenTests(TestCase):
     """Step 1: drag the cards or tap ▲▼. Starts in the usual order. No numbers."""
-    URL = "/romainecalm/"
+    URL = "/eat/"
 
     def order(self, response):
         return re.findall(r'<li class="rank-card" data-priority="(\w+)"', response.content.decode())
@@ -205,8 +205,8 @@ class RankScreenTests(TestCase):
         self.assertContains(r, "Educational entertainment, not medical advice.")
         self.assertNotContains(r, "Beans have never betrayed anyone")  # one-liners are off
         self.assertNotContains(r, "plant-based")
-        self.assertContains(r, 'href="/romainecalm/how-you-eat/">Next: How do you eat?')
-        self.assertContains(r, 'id="rank-reset-form" method="post" action="/romainecalm/reset/" hidden')
+        self.assertContains(r, 'href="/eat/how-you-eat/">Next: How do you eat?')
+        self.assertContains(r, 'id="rank-reset-form" method="post" action="/eat/reset/" hidden')
 
     def test_cards_are_all_the_same_height(self):
         self.assertContains(self.client.get(self.URL), "grid-auto-rows: 1fr")
@@ -311,22 +311,22 @@ class PlaceAndTipScreenTests(TestCase):
         return re.findall(r'data-tip="([^"]+)"', response.content.decode())
 
     def test_places_page_lists_all_19_and_ranking_links_to_it(self):
-        r = self.client.get("/romainecalm/eat/")
-        self.assertContains(r, 'href="/romainecalm/how-you-eat/"')  # back link
+        r = self.client.get("/eat/places/")
+        self.assertContains(r, 'href="/eat/how-you-eat/"')  # back link
         self.assertEqual(len(re.findall(r"data-place=", r.content.decode())), 19)
         self.assertContains(r, "Coney Island")
 
     def test_changing_the_ranking_changes_the_tip_page(self):
-        before = self.tip_order(self.client.get("/romainecalm/eat/burger-place/"))
-        self.client.post("/romainecalm/order/", {"order": [M, S, W]})
-        after = self.tip_order(self.client.get("/romainecalm/eat/burger-place/"))
+        before = self.tip_order(self.client.get("/eat/places/burger-place/"))
+        self.client.post("/eat/order/", {"order": [M, S, W]})
+        after = self.tip_order(self.client.get("/eat/places/burger-place/"))
         self.assertNotEqual(before, after)
-        html = self.client.get("/romainecalm/eat/burger-place/").content.decode()
+        html = self.client.get("/eat/places/burger-place/").content.decode()
         first_food = re.findall(r'data-tip="([^"]+)" data-food-tip', html)[0]
         self.assertEqual(first_food, "Side salad instead of fries")
 
     def test_tip_page_shows_say_this_reason_and_warnings(self):
-        r = self.client.get("/romainecalm/eat/burger-place/")
+        r = self.client.get("/eat/places/burger-place/")
         self.assertContains(r, "Could I get that with no bun")
         self.assertContains(r, "Helps: Keep my sugar in check")
         self.assertContains(r, INSULIN_WARNING)
@@ -336,7 +336,7 @@ class PlaceAndTipScreenTests(TestCase):
         place = Place.objects.get(slug="burger-place")
         salad = place.tips.get(name="Side salad instead of fries")
         potato = place.tips.get(name="Baked potato instead of fries")
-        url = "/romainecalm/eat/burger-place/pick/"
+        url = "/eat/places/burger-place/pick/"
         r = self.client.post(url, {"tip": salad.pk}, follow=True)
         self.assertContains(r, "Can't pick with “Side salad instead of fries”")
         self.client.post(url, {"tip": potato.pk})  # refused
@@ -347,12 +347,12 @@ class PlaceAndTipScreenTests(TestCase):
 
     def test_tip_from_another_place_or_junk_is_ignored(self):
         other = Place.objects.get(slug="italian").tips.first()
-        self.client.post("/romainecalm/eat/burger-place/pick/", {"tip": other.pk})
-        self.client.post("/romainecalm/eat/burger-place/pick/", {"tip": "cake"})
+        self.client.post("/eat/places/burger-place/pick/", {"tip": other.pk})
+        self.client.post("/eat/places/burger-place/pick/", {"tip": "cake"})
         self.assertEqual(self.client.session.get("romaine_picked", []), [])
 
     def test_unknown_place_is_404(self):
-        self.assertEqual(self.client.get("/romainecalm/eat/moon-base/").status_code, 404)
+        self.assertEqual(self.client.get("/eat/places/moon-base/").status_code, 404)
 
 
 class PlateTests(BurgerPlaceMixin, TestCase):
@@ -419,7 +419,7 @@ class PlateTests(BurgerPlaceMixin, TestCase):
 
 @PLAIN_STATIC
 class PlateScreenTests(TestCase):
-    URL = "/romainecalm/eat/burger-place/"
+    URL = "/eat/places/burger-place/"
 
     def pick(self, name, **extra):
         tip = Place.objects.get(slug="burger-place").tips.get(name=name)
@@ -456,7 +456,7 @@ class PlateScreenTests(TestCase):
         self.assertIn("Full plate", self.html())
 
     def test_microbiome_first_suggests_the_bean_burger(self):
-        self.client.post("/romainecalm/order/", {"order": [M, S, W]})
+        self.client.post("/eat/order/", {"order": [M, S, W]})
         self.pick("Side salad instead of fries")
         self.assertIn('data-fix="Veggie or bean burger"', self.html())
 
@@ -533,7 +533,7 @@ class FoodRuleTests(BurgerPlaceMixin, TestCase):
 
 @PLAIN_STATIC
 class FoodRuleScreenTests(TestCase):
-    URL = "/romainecalm/how-you-eat/"
+    URL = "/eat/how-you-eat/"
 
     def test_five_foods_four_answers_each_no_rule_by_default(self):
         r = self.client.get(self.URL)
@@ -549,16 +549,16 @@ class FoodRuleScreenTests(TestCase):
         self.assertNotContains(r, "vegan")
 
     def test_flow_priorities_then_how_you_eat_then_places(self):
-        self.assertContains(self.client.get("/romainecalm/"),
-                            'href="/romainecalm/how-you-eat/">Next: How do you eat?')
+        self.assertContains(self.client.get("/eat/"),
+                            'href="/eat/how-you-eat/">Next: How do you eat?')
         self.assertContains(self.client.get(self.URL), "Next: Where are you eating?")
         r = self.client.post(self.URL, {"meat": "never"})
-        self.assertTrue(r["Location"].endswith("/romainecalm/eat/"))
+        self.assertTrue(r["Location"].endswith("/eat/places/"))
 
     def test_saved_answers_show_on_the_tips_page(self):
         self.client.post(self.URL, {"meat": "never", "processed": "mostly",
                                     "whole_plant": "yes"})
-        tips = self.client.get("/romainecalm/eat/burger-place/")
+        tips = self.client.get("/eat/places/burger-place/")
         self.assertContains(tips, "Never: Meat, chicken and fish. Mostly not: Processed food. "
                                   "Mostly: Whole-food, plant-based.")
         html = tips.content.decode()
@@ -571,15 +571,15 @@ class FoodRuleScreenTests(TestCase):
     def test_never_tip_needs_an_exception(self):
         self.client.post(self.URL, {"meat": "never"})
         chicken = Place.objects.get(slug="burger-place").tips.get(name="Grilled chicken, not fried")
-        self.client.post("/romainecalm/eat/burger-place/pick/", {"tip": chicken.pk})
+        self.client.post("/eat/places/burger-place/pick/", {"tip": chicken.pk})
         self.assertEqual(self.client.session.get("romaine_picked", []), [])
-        self.client.post("/romainecalm/eat/burger-place/pick/",
+        self.client.post("/eat/places/burger-place/pick/",
                          {"tip": chicken.pk, "exception": "1"})
         self.assertEqual(self.client.session["romaine_picked"], [chicken.pk])
 
     def test_make_an_exception_button_and_plate(self):
         self.client.post(self.URL, {"meat": "never"})
-        url = "/romainecalm/eat/burger-place/"
+        url = "/eat/places/burger-place/"
         html = self.client.get(url).content.decode()
         start = html.index('data-tip="Grilled chicken, not fried"')
         block = html[start:html.index("</section>", start)]
@@ -601,8 +601,8 @@ class FoodRuleScreenTests(TestCase):
         tips = Place.objects.get(slug="burger-place").tips
         veggie = tips.get(name="Veggie or bean burger")
         chicken = tips.get(name="Grilled chicken, not fried")   # same "patty" group
-        self.client.post("/romainecalm/eat/burger-place/pick/", {"tip": veggie.pk})
-        self.client.post("/romainecalm/eat/burger-place/pick/",
+        self.client.post("/eat/places/burger-place/pick/", {"tip": veggie.pk})
+        self.client.post("/eat/places/burger-place/pick/",
                          {"tip": chicken.pk, "exception": "1"})
         self.assertEqual(self.client.session["romaine_picked"], [veggie.pk])
 
@@ -633,7 +633,7 @@ class DietToneTests(TestCase):
             self.assertEqual(rule_tone(food, Rule.NONE), "grey")
 
     def test_pills_carry_their_tone(self):
-        html = self.client.get("/romainecalm/how-you-eat/").content.decode()
+        html = self.client.get("/eat/how-you-eat/").content.decode()
         self.assertEqual(html.count('data-tone="grey"'), 5)
         self.assertEqual(html.count('data-tone="green"'), 5)
 
@@ -643,7 +643,7 @@ class ReminderTests(TestCase):
     def setUp(self):
         self.home = Place.objects.get(slug="home")
         self.reminder = self.home.tips.get(name="Use a smaller plate")
-        self.url = f"/romainecalm/eat/{self.home.slug}/"
+        self.url = f"/eat/places/{self.home.slug}/"
 
     def test_starter_reminders_are_marked(self):
         self.assertTrue(self.reminder.is_reminder)
@@ -664,7 +664,7 @@ class ReminderTests(TestCase):
     def test_tips_are_said_not_added(self):
         coney = Place.objects.get(slug="coney-island")
         water = coney.tips.get(name="Water instead of pop")
-        url = f"/romainecalm/eat/{coney.slug}/"
+        url = f"/eat/places/{coney.slug}/"
         html = self.client.get(url).content.decode()
         start = html.index('data-tip="Water instead of pop"')
         block = html[start:html.index("</section>", start)]
@@ -675,7 +675,7 @@ class ReminderTests(TestCase):
         self.assertEqual(self.client.session.get("romaine_picked", []), [])
 
     def test_tips_come_first_top_three_then_see_all(self):
-        html = self.client.get("/romainecalm/eat/coney-island/").content.decode()
+        html = self.client.get("/eat/places/coney-island/").content.decode()
         self.assertLess(html.index('id="tips"'), html.index('id="plate"'))
         top = html[html.index('id="tips"'):html.index('id="more-tips"')]
         self.assertEqual(top.count("data-say-tip"), 3)
@@ -756,7 +756,7 @@ class CarbCountTests(TestCase):
             self.assertGreater(tip.carb_servings, 0, tip)
 
     def test_plate_adds_up_carbs(self):
-        url = "/romainecalm/eat/italian/"
+        url = "/eat/places/italian/"
         tips = Place.objects.get(slug="italian").tips
         self.assertContains(self.client.get(url), "Carbs: about 0 of 3 servings")
         self.client.post(url + "pick/", {"tip": tips.get(name="Bean soup or minestrone").pk})
@@ -772,7 +772,7 @@ class CarbCountTests(TestCase):
         self.assertIn("The starch is getting ambitious", html)
 
     def test_tip_shows_its_carbs(self):
-        html = self.client.get("/romainecalm/eat/burger-place/").content.decode()
+        html = self.client.get("/eat/places/burger-place/").content.decode()
         start = html.index('data-tip="Baked potato instead of fries"')
         self.assertIn("Carbs: about 2½ carb servings (about 38g)",
                       html[start:html.index("</section>", start)])
@@ -795,7 +795,7 @@ class FiberTipTests(TestCase):
 
 @PLAIN_STATIC
 class StarFoodTests(TestCase):
-    URL = "/romainecalm/eat/burger-place/"
+    URL = "/eat/places/burger-place/"
 
     def setUp(self):
         self.tips = Place.objects.get(slug="burger-place").tips
@@ -825,7 +825,7 @@ class StarFoodTests(TestCase):
         self.assertEqual(self.client.session["romaine_picked"], [self.shake.pk])
 
     def test_star_ignores_never_rules(self):
-        self.client.post("/romainecalm/how-you-eat/", {"sugar": "never", "eggs_dairy": "never"})
+        self.client.post("/eat/how-you-eat/", {"sugar": "never", "eggs_dairy": "never"})
         self.pick(self.shake)
         self.assertEqual(self.client.session["romaine_picked"], [self.shake.pk])
 
@@ -865,7 +865,7 @@ class StarFoodTests(TestCase):
 @PLAIN_STATIC
 class CarbFootnoteTests(TestCase):
     def test_carb_line_has_asterisk_and_note_is_at_the_bottom(self):
-        html = self.client.get("/romainecalm/eat/italian/").content.decode()
+        html = self.client.get("/eat/places/italian/").content.decode()
         self.assertIn('servings<a href="#carb-note" class="footnote-mark"', html)
         note = html.index('id="carb-note"')
         self.assertIn("*Based on 3 servings of 15 grams of carbs each.", html[note:])
