@@ -8,13 +8,12 @@ class Priority(models.TextChoices):
     """The four things a person ranks. Order here is the default ranking."""
     SUGAR = "sugar", "Keep my sugar in check"
     WEIGHT = "weight", "Lose weight"
-    MICROBIOME = "microbiome", "Don't kill my microbiome"
+    MICROBIOME = "microbiome", "Supprt a healthy microbiome"
 
 
 # Shown on the sugar card when it lands first or last.
-SUGAR_TOP_NOTE = "I might be diabetic. Romaine will guard the bread basket."
-SUGAR_BOTTOM_NOTE = ("I might not be diabetic. If you are, or you're not sure, "
-                     "move this up. Romaine won't tell.")
+SUGAR_TOP_NOTE = "I might be diabetic."
+SUGAR_BOTTOM_NOTE = ("I'm not diabetic.")
 
 DEFAULT_RANKING = [p.value for p in Priority]
 

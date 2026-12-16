@@ -20,8 +20,8 @@
 </style>
 {% endblock %}
 {% block content %}
-<h2>How do you eat?</h2>
-<p>Romaine sorts the tips to match. Nothing disappears. “Never” tips go to the bottom, greyed out.</p>
+<h2>What do you eat?</h2>
+<p></p>
 <form class="diet" method="post" action="{% url 'romaine:diet' %}">
   {% csrf_token %}
   {% for food in foods %}
