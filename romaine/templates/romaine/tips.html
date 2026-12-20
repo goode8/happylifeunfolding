@@ -98,6 +98,7 @@
       <p>Say: “{{ s.r.tip.say_this }}”</p>
       <p>{{ s.r.tip.reason }}</p>
       {% if s.r.carb_line %}<p><small>Carbs: {{ s.r.carb_line }}</small></p>{% endif %}
+      {% if s.r.walk_line %}<p><small data-walk>🚶 {{ s.r.walk_line }}<a href="#walk-note" class="footnote-mark" aria-label="How walking times are figured">†</a></small></p>{% endif %}
       <form method="post" action="{% url 'romaine:tip_toggle' place.slug %}">
         {% csrf_token %}
         <button type="submit" class="star-button" name="tip" value="{{ s.r.tip.pk }}"{% if s.picked %} data-picked{% endif %}>
@@ -114,4 +115,5 @@
    <a href="{% url 'romaine:rank' %}">Change priorities</a>
    <a href="{% url 'romaine:diet' %}">Change diet</a></p>
 <p id="carb-note" class="footnote"><small>{{ plate.carb_note }}</small></p>
+{% if stars %}<p id="walk-note" class="footnote"><small>{{ walk_note }}</small></p>{% endif %}
 {% endblock %}

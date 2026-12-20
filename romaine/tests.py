@@ -1,4 +1,5 @@
 import re
+from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
@@ -79,7 +80,7 @@ class RankingChangesOrderTests(BurgerPlaceMixin, TestCase):
         ranked = {r.tip.name: r for r in rank_tips(self.tips, [M, S, W])}
         self.assertEqual(ranked["Skip the bun"].helps, S)
         self.assertEqual(ranked["Add a side salad"].helps, M)
-        self.assertEqual(ranked["Add a side salad"].helps_label, "Don't kill my microbiome")
+        self.assertEqual(ranked["Add a side salad"].helps_label, "Support a healthy microbiome")
 
     def test_only_three_priorities(self):
         self.assertEqual(Priority.values, ["sugar", "weight", "microbiome"])
@@ -205,7 +206,7 @@ class RankScreenTests(TestCase):
         self.assertContains(r, "Educational entertainment, not medical advice.")
         self.assertNotContains(r, "Beans have never betrayed anyone")  # one-liners are off
         self.assertNotContains(r, "plant-based")
-        self.assertContains(r, 'href="/eat/how-you-eat/">Next: How do you eat?')
+        self.assertContains(r, 'href="/eat/how-you-eat/">Next: What do you eat?')
         self.assertContains(r, 'id="rank-reset-form" method="post" action="/eat/reset/" hidden')
 
     def test_cards_are_all_the_same_height(self):
@@ -214,7 +215,7 @@ class RankScreenTests(TestCase):
     def test_top_up_and_bottom_down_are_disabled(self):
         html = self.client.get(self.URL).content.decode()
         self.assertRegex(html, r'Move Keep my sugar in check up"\s+disabled')
-        self.assertRegex(html, r'Move Don&#x27;t kill my microbiome down"\s+disabled')
+        self.assertRegex(html, r'Move Support a healthy microbiome down"\s+disabled')
 
     def test_buttons_work_without_javascript(self):
         self.assertEqual(self.order(self.press(M, "up")), [S, M, W])
@@ -241,7 +242,7 @@ class RankScreenTests(TestCase):
         r = self.save_order(W, M, S)
         self.assertEqual(r.json()["sugar_note"], SUGAR_BOTTOM_NOTE)
         page = self.client.get(self.URL)
-        self.assertContains(page, "might not be diabetic")
+        self.assertContains(page, "I&#x27;m not diabetic")
         self.assertNotContains(page, "I might be diabetic.")
         self.assertEqual(self.save_order(W, S, M).json()["sugar_note"], "")
 
@@ -257,8 +258,8 @@ class RankScreenTests(TestCase):
 class StarterDataTests(TestCase):
     """The starter places and tips, loaded by migration 0002."""
 
-    def test_all_19_places_loaded(self):
-        self.assertEqual(Place.objects.count(), 19)
+    def test_all_20_places_loaded(self):
+        self.assertEqual(Place.objects.count(), 20)
         for slug in ["gas-station", "taco-truck", "american-diner", "italian", "coney-island",
                      "burger-custard-stand", "burger-place", "mexican", "chinese",
                      "sandwich-shop", "coffee-shop", "home", "pizza-place", "middle-eastern",
@@ -310,10 +311,10 @@ class PlaceAndTipScreenTests(TestCase):
     def tip_order(self, response):
         return re.findall(r'data-tip="([^"]+)"', response.content.decode())
 
-    def test_places_page_lists_all_19_and_ranking_links_to_it(self):
+    def test_places_page_lists_all_20_and_ranking_links_to_it(self):
         r = self.client.get("/eat/places/")
         self.assertContains(r, 'href="/eat/how-you-eat/"')  # back link
-        self.assertEqual(len(re.findall(r"data-place=", r.content.decode())), 19)
+        self.assertEqual(len(re.findall(r"data-place=", r.content.decode())), 20)
         self.assertContains(r, "Coney Island")
 
     def test_changing_the_ranking_changes_the_tip_page(self):
@@ -550,7 +551,7 @@ class FoodRuleScreenTests(TestCase):
 
     def test_flow_priorities_then_how_you_eat_then_places(self):
         self.assertContains(self.client.get("/eat/"),
-                            'href="/eat/how-you-eat/">Next: How do you eat?')
+                            'href="/eat/how-you-eat/">Next: What do you eat?')
         self.assertContains(self.client.get(self.URL), "Next: Where are you eating?")
         r = self.client.post(self.URL, {"meat": "never"})
         self.assertTrue(r["Location"].endswith("/eat/places/"))
@@ -713,7 +714,7 @@ class ProcessedMeatAlcoholCholesterolTests(TestCase):
 
     def test_cholesterol_line_on_plant_proteins(self):
         tips = Tip.objects.filter(reason__contains="Cholesterol only comes from animal foods")
-        self.assertEqual(tips.count(), 3)
+        self.assertEqual(tips.count(), 2)
         self.assertFalse(tips.filter(protein_kind=Tip.ProteinKind.ANIMAL).exists())
 
     def test_home_versions_are_reminders(self):
@@ -776,7 +777,7 @@ class CarbCountTests(TestCase):
         start = html.index('data-tip="Baked potato instead of fries"')
         self.assertIn("Carbs: about 2½ carb servings (about 38g)",
                       html[start:html.index("</section>", start)])
-        start = html.index('data-tip="Water instead of soda"')
+        start = html.index('data-tip="Water instead of soda or diet soda"')
         self.assertNotIn("data-carb-line", html[start:html.index("</section>", start)])
 
 
@@ -799,8 +800,8 @@ class StarFoodTests(TestCase):
 
     def setUp(self):
         self.tips = Place.objects.get(slug="burger-place").tips
-        self.fries = self.tips.get(name="The fries", is_star=True)
-        self.shake = self.tips.get(name="A small shake", is_star=True)
+        self.fries = self.tips.get(name="A small fries", is_star=True)
+        self.shake = self.tips.get(name="A kid-size shake", is_star=True)
 
     def pick(self, tip, **extra):
         self.client.post(self.URL + "pick/", {"tip": tip.pk, **extra})
@@ -816,8 +817,8 @@ class StarFoodTests(TestCase):
     def test_stars_have_their_own_section_not_the_tips_list(self):
         html = self.client.get(self.URL).content.decode()
         self.assertIn("⭐ Special occasion?</summary>", html)
-        self.assertIn('data-star="The fries"', html)
-        self.assertNotIn('data-tip="The fries"', html)
+        self.assertIn('data-star="A small fries"', html)
+        self.assertNotIn('data-tip="A small fries"', html)
 
     def test_one_star_a_meal(self):
         self.pick(self.fries)
@@ -832,10 +833,10 @@ class StarFoodTests(TestCase):
     def test_star_shows_on_plate_and_counts_carbs(self):
         self.pick(self.fries)
         html = self.client.get(self.URL).content.decode()
-        self.assertIn("⭐ Special occasion treat: The fries.", html)
-        self.assertIn("Carbs: about 3 of 3 servings", html)
+        self.assertIn("⭐ Special occasion treat: A small fries.", html)
+        self.assertIn("Carbs: about 2½ of 3 servings", html)
         self.assertIn('data-part="starch" data-filled', html)
-        self.assertNotIn("On it: The fries", html)
+        self.assertNotIn("On it: A small fries", html)
 
     def test_star_moves_light_tips_up(self):
         from .ranking import tips_for
@@ -845,7 +846,7 @@ class StarFoodTests(TestCase):
                                               celebrating=celebrating)]
         normal, star = names(False), names(True)
         self.assertNotEqual(normal, star)
-        self.assertLess(star.index("Water instead of soda"), normal.index("Water instead of soda"))
+        self.assertLess(star.index("Water instead of soda or diet soda"), normal.index("Water instead of soda or diet soda"))
         self.assertGreater(star.index("Whole-grain bun"), normal.index("Whole-grain bun"))
 
     def test_star_meal_shows_light_notes_and_lightest_fix(self):
@@ -871,3 +872,54 @@ class CarbFootnoteTests(TestCase):
         self.assertIn("*Based on 3 servings of 15 grams of carbs each.", html[note:])
         self.assertGreater(note, html.index('class="nav-links"'))
         self.assertGreater(note, html.index('id="stars"'))
+
+
+class LighterTreatTests(TestCase):
+    def test_no_cheesecake(self):
+        self.assertFalse(Tip.objects.filter(name__icontains="cheesecake").exists())
+
+    def test_treat_carbs_round_up(self):
+        self.assertEqual(Tip.objects.get(name="A kid-size shake").carb_servings, Decimal("6"))
+        self.assertEqual(Tip.objects.get(name="A cookie", is_star=True).carb_servings, Decimal("3"))
+
+    def test_no_dare_jokes(self):
+        self.assertFalse(Tip.objects.filter(reason__icontains="dare").exists())
+        self.assertFalse(Tip.objects.filter(reason__icontains="bad marriage").exists())
+
+    def test_cream_sauce_reason(self):
+        self.assertEqual(Tip.objects.get(name="Red sauce, not cream sauce").reason,
+                         "Cream sauce is rich and high in calories. Consider red sauce every time.")
+
+
+class WalkItOffTests(TestCase):
+    def test_walk_minutes_and_line(self):
+        from .walking import walk_line, walk_minutes
+        self.assertEqual(walk_minutes(230), 45)
+        self.assertEqual(walk_minutes(500), 100)
+        self.assertEqual(walk_line(230),
+                         "About 230 calories. That's about 45 minutes of brisk walking (2¼ miles).")
+        self.assertEqual(walk_line(500),
+                         "About 500 calories. That's about 1 hour 40 minutes of brisk walking (5 miles).")
+        self.assertEqual(walk_line(150), "About 150 calories. That's about 30 minutes of brisk walking (1½ miles).")
+
+    def test_every_treat_has_calories(self):
+        self.assertFalse(Tip.objects.filter(is_star=True, calories=0).exists())
+
+    @PLAIN_STATIC
+    def test_treats_show_walk_time_and_footnote(self):
+        html = self.client.get("/eat/places/burger-place/").content.decode()
+        self.assertIn("🚶 About 230 calories. That&#x27;s about 45 minutes of brisk walking", html)
+        self.assertIn('href="#walk-note"', html)
+        self.assertIn('id="walk-note"', html)
+        self.assertIn("older adult who weighs 200 pounds", html)
+
+
+class IndianTests(TestCase):
+    def test_indian_comes_after_middle_eastern_with_plant_mains_and_treats(self):
+        names = list(Place.objects.values_list("slug", flat=True))
+        self.assertEqual(names.index("indian"), names.index("middle-eastern") + 1)
+        tips = Tip.objects.filter(place__slug="indian")
+        self.assertTrue(tips.get(name="Dal").is_whole_plant)
+        self.assertEqual(tips.get(name="Tandoori chicken").fills, Tip.PlatePart.PROTEIN)
+        self.assertEqual(tips.filter(is_star=True).count(), 2)
+        self.assertFalse(tips.filter(is_star=True, calories=0).exists())

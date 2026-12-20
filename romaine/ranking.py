@@ -5,6 +5,7 @@ Plain functions, no requests or templates, so they're easy to test.
 from dataclasses import dataclass
 
 from .carbs import carb_line
+from .walking import walk_line
 from .models import (DEFAULT_RANKING, FOOD_FIELD, FOOD_SHORT, YES_COUNTS, Food, Priority,
                      Rule, Tip)
 
@@ -48,6 +49,11 @@ class RankedTip:
     def carb_line(self):
         """e.g. "about 2 carb servings (about 30g)", or "" when it adds none."""
         return carb_line(self.tip.carb_servings) if self.tip.carb_servings else ""
+
+    @property
+    def walk_line(self):
+        """e.g. "About 230 calories. That's about 45 minutes of brisk walking (2¼ miles)."""
+        return walk_line(self.tip.calories) if self.tip.calories else ""
 
 
 def clean_ranking(raw):

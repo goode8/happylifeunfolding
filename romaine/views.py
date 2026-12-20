@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 from .models import (DEFAULT_RANKING, SUGAR_BOTTOM_NOTE, SUGAR_TOP_NOTE,
                      Food, Place, Priority, Rule, Tip)
 from .plate import build_plate
+from .walking import WALK_NOTE
 from .ranking import (blocked_by, clean_diet, clean_ranking, move, rank_tips, stars_for,
                       tips_for)
 
@@ -144,6 +145,7 @@ def place_tips(request, slug):
         "food_rows": food_rows,
         "top": Priority(ranking[0]).label, "diet_summary": diet_summary(diet_rules),
         "stars": [{"r": s, "picked": s.tip.pk in picked_ids} for s in stars],
+        "walk_note": WALK_NOTE,
     })
 
 

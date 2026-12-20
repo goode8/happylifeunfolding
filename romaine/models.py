@@ -8,7 +8,7 @@ class Priority(models.TextChoices):
     """The four things a person ranks. Order here is the default ranking."""
     SUGAR = "sugar", "Keep my sugar in check"
     WEIGHT = "weight", "Lose weight"
-    MICROBIOME = "microbiome", "Supprt a healthy microbiome"
+    MICROBIOME = "microbiome", "Support a healthy microbiome"
 
 
 # Shown on the sugar card when it lands first or last.
@@ -124,6 +124,10 @@ class Tip(models.Model):
         max_digits=3, decimal_places=1, default=0,
         help_text="Carb servings in the food this tip adds. 1 serving = 15g of carbs. "
                   "An estimate, in halves (0.5, 1, 1.5…). Non-starchy veg count as 0.")
+    calories = models.PositiveIntegerField(
+        default=0,
+        help_text="Rough calories in the food this tip adds. Used for the walk-it-off "
+                  "time on special-occasion treats. Round up when unsure.")
     is_star = models.BooleanField(
         "Special-occasion treat", default=False,
         help_text="A treat for special occasions only, e.g. the fries or a slice of pie. "
