@@ -1,7 +1,6 @@
 {% extends "card/base.html" %}
 {% block content %}
-<h1>Hello.<span class="second">Happy Holidays</span></h1>
-<form method="post" action="{% url 'card:card' %}" style="margin-top: 32px">
+<form method="post" action="{% url 'card:card' %}" style="margin-top: 40px">
   {% csrf_token %}
   <label for="password">Password</label>
   <input type="text" id="password" name="password" required

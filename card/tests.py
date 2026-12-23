@@ -35,8 +35,7 @@ class CardTestBase(TestCase):
 class GateTests(CardTestBase):
     def test_gate_says_hello_and_hides_everything(self):
         r = self.client.get("/card-test/")
-        self.assertContains(r, "Hello.")
-        self.assertContains(r, "Happy Holidays")
+        self.assertNotContains(r, "<h1>")          # the greeting is only on the card
         self.assertNotContains(r, "video.mp4")
         self.assertNotContains(r, "paragraph")
         self.assertEqual(r["X-Robots-Tag"], "noindex, nofollow, noarchive")
@@ -54,6 +53,7 @@ class GateTests(CardTestBase):
         self.assertEqual(Card.load().times_opened, 1)
         page = self.client.get("/card-test/")
         self.assertContains(page, "/card-test/file/video.mp4")
+        self.assertContains(page, "<h1>Hey, Neighbor!</h1>", html=True)
         self.assertContains(page, "Read the story")
         self.assertContains(page, "First &lt;b&gt;paragraph&lt;/b&gt;.")
         self.assertContains(page, "<h3>Highlights</h3>", html=True)
