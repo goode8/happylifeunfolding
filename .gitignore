@@ -112,3 +112,6 @@ DOCS.md
 !romaine/__init__.py
 !romaine/migrations/
 !romaine/migrations/*.py
+
+# Private files (card video, cover, story). Uploaded to the server by hand.
+/private/

@@ -51,7 +51,14 @@ INSTALLED_APPS = [
     "tia_players",
     "tia_taxonomy",
     "romaine",
+    "card",
 ]
+
+# Holiday card. All three come from .env, so the link and password stay out of git.
+# With no CARD_URL_PATH the card has no address; with no CARD_PASSWORD it shows 404.
+CARD_URL_PATH = os.environ.get("CARD_URL_PATH", "").strip("/")
+CARD_PASSWORD = os.environ.get("CARD_PASSWORD", "")
+CARD_DIR = Path(os.environ.get("CARD_DIR", BASE_DIR / "private" / "card"))
 
 # Romaine Calm: change the app's display name here and it changes everywhere.
 ROMAINE_CALM_NAME = "Romaine Calm"

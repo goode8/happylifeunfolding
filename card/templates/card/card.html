@@ -1,0 +1,134 @@
+{% extends "card/base.html" %}
+{% block head %}
+<style>
+  html, body { overflow-x: hidden; }
+
+  /* The card: the cover drawing is the front. Tap it and it swings open
+     like a greeting card, and the video inside starts playing. The video
+     (1080 x 1660) is the same shape as the cover, so the card never changes shape. */
+  .deck {
+    position: relative; width: min(100%, calc(74vh * 1080 / 1660)); aspect-ratio: 1080 / 1660;
+    margin: 20px auto 6px; perspective: 1600px;
+  }
+  .inside, .front {
+    position: absolute; inset: 0; border: var(--line); border-radius: 10px; box-shadow: var(--fold);
+  }
+  /* #5A8178 is the teal at the edge of the video, so any gap blends in. */
+  .inside { background: #5A8178; overflow: hidden; }
+  .inside video { display: block; width: 100%; height: 100%; object-fit: contain; background: #5A8178; }
+  .front {
+    margin: 0; padding: 0; min-height: 0; width: auto; background: #fff; cursor: pointer;
+    transform-origin: left center; backface-visibility: hidden;
+    transition: transform 1.1s cubic-bezier(.3, .7, .2, 1), box-shadow .08s ease;
+  }
+  .front img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+  .deck .front:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+  .deck.open .front { transform: rotateY(-178deg); pointer-events: none; }
+  .hint { text-align: center; font-weight: 700; min-height: 1.6em; }
+
+  /* Under the open video: a button for bigger text. */
+  .after { display: none; }
+  .deck.played ~ .after { display: block; }
+  .after button { background: var(--sage); }
+
+  .story { margin: 28px 0 0; background: #fff; border: var(--line); border-radius: 14px;
+           box-shadow: var(--fold); padding: 4px 18px; }
+  .story summary { list-style: none; font-size: 1.2rem; font-weight: 700; min-height: 60px;
+                   display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .story summary::-webkit-details-marker { display: none; }
+  .story summary::before { content: "▸"; font-size: 1.4rem; line-height: 1; transition: transform .15s ease; }
+  .story[open] summary::before { transform: rotate(90deg); }
+  .story h3 { font-size: 1.2rem; margin: 22px 0 6px; }
+  .story .last { font-weight: 700; }
+
+  .thanks { background: var(--sage); border: var(--line); border-radius: 12px; padding: 12px 16px;
+            font-weight: 700; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .sign-off { text-align: center; margin-top: 40px; font-weight: 600; color: var(--ink-soft); }
+</style>
+{% endblock %}
+{% block content %}
+<h1>Hello.<span class="second">Happy Holidays</span></h1>
+
+<div class="deck" id="deck">
+  <div class="inside">
+    <video id="film" controls playsinline preload="metadata"
+           src="{% url 'card:file' 'video.mp4' %}">
+      Your browser can't play this video. Try opening this page in Safari or Chrome.
+    </video>
+  </div>
+  <button type="button" class="front" id="front" aria-label="Open the card and play the video">
+    <img src="{% url 'card:file' 'cover.png' %}" width="906" height="1400"
+         alt="Once Upon a Time on Live Oak Way. A drawing of a big oak tree between two houses, with neighbors walking and biking, a cat and a dog.">
+  </button>
+</div>
+<p class="hint" id="hint" aria-live="polite">Tap the card to open it. Sound on 🔊</p>
+<div class="after">
+  <button type="button" id="fullscreen">Watch full screen</button>
+</div>
+
+{% if story %}
+<details class="story">
+  <summary>Read the story</summary>
+  {% for kind, text in story %}
+    {% if kind == "h" %}<h3>{{ text }}</h3>{% else %}<p{% if forloop.last %} class="last"{% endif %}>{{ text }}</p>{% endif %}
+  {% endfor %}
+</details>
+{% endif %}
+
+<section id="note">
+  <h2>Send a note back</h2>
+  {% if sent %}<p class="thanks" role="status">Thank you! Your note is on its way.</p>{% endif %}
+  <form method="post" action="{% url 'card:note' %}">
+    {% csrf_token %}
+    <label for="note-name">Your name</label>
+    <input type="text" id="note-name" name="name" maxlength="80" required
+           value="{{ form.name.value|default_if_none:'' }}" autocomplete="name">
+    {% if form.name.errors %}<p class="error">Please add your name.</p>{% endif %}
+    <label for="note-message">Your note</label>
+    <textarea id="note-message" name="message" maxlength="2000" rows="4" required>{{ form.message.value|default_if_none:'' }}</textarea>
+    {% if form.message.errors %}<p class="error">Please write a note, up to 2,000 letters.</p>{% endif %}
+    <div class="trap" aria-hidden="true">
+      <label for="note-website">Leave this empty</label>
+      <input type="text" id="note-website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <button type="submit">Send</button>
+  </form>
+</section>
+
+<p class="sign-off">Live Oak Way · 2026</p>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var deck = document.getElementById("deck"), front = document.getElementById("front"),
+      film = document.getElementById("film"), hint = document.getElementById("hint");
+  front.addEventListener("click", function () {
+    deck.classList.add("open");
+    hint.textContent = "";
+    // Start right inside the tap, so phones allow sound.
+    var playing = film.play();
+    if (playing && playing.catch) playing.catch(function () {
+      hint.textContent = "Tap ▶ to play.";
+    });
+    var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(function () {
+      front.hidden = true; deck.classList.add("played"); film.focus();
+    }, reduced ? 0 : 1150);
+  });
+
+  // Full screen: iPhones only have webkitEnterFullscreen; everything else has
+  // requestFullscreen.
+  var big = document.getElementById("fullscreen");
+  if (!film.requestFullscreen && !film.webkitEnterFullscreen) big.hidden = true;
+  big.addEventListener("click", function () {
+    if (film.paused) film.play().catch(function () {});
+    if (film.requestFullscreen) {
+      film.requestFullscreen().catch(function () {});
+    } else {
+      film.webkitEnterFullscreen();
+    }
+  });
+})();
+</script>
+{% endblock %}

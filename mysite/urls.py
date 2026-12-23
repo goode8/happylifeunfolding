@@ -1,4 +1,5 @@
 import os
+from django.conf import settings
 from django.contrib import admin
 from django.urls import path, include
 from django.http import HttpResponse
@@ -60,3 +61,7 @@ urlpatterns = [
     path("", include("core.urls")),
     path(f"{SECRET_ADMIN_URL_PATH}/", admin.site.urls),
 ]
+
+# Holiday card, at a secret address set in .env (CARD_URL_PATH).
+if settings.CARD_URL_PATH:
+    urlpatterns.insert(0, path(f"{settings.CARD_URL_PATH}/", include("card.urls")))

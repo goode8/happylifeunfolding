@@ -1,0 +1,13 @@
+{% extends "card/base.html" %}
+{% block content %}
+<h1>Hello.<span class="second">Happy Holidays</span></h1>
+<form method="post" action="{% url 'card:card' %}" style="margin-top: 32px">
+  {% csrf_token %}
+  <label for="password">Password</label>
+  <input type="text" id="password" name="password" required
+         autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+         {% if error %}aria-describedby="password-error" aria-invalid="true"{% endif %} autofocus>
+  {% if error %}<p id="password-error" class="error" role="alert">{{ error }}</p>{% endif %}
+  <button type="submit">Open my card</button>
+</form>
+{% endblock %}
