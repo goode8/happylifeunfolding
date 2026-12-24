@@ -12,7 +12,6 @@ from .models import Card, Note
 urlpatterns = [path("card-test/", include("card.urls"))]
 
 VIDEO = bytes(range(256)) * 4          # 1,024 bytes standing in for the video
-STORY = "# Title\n\nFirst <b>paragraph</b>.\n\n## Highlights\n\nLast one.\n"
 
 
 class CardTestBase(TestCase):
@@ -22,7 +21,7 @@ class CardTestBase(TestCase):
         self.addCleanup(shutil.rmtree, self.dir)
         (self.dir / "video.mp4").write_bytes(VIDEO)
         (self.dir / "cover.png").write_bytes(b"\x89PNG fake")
-        (self.dir / "story.txt").write_text(STORY, encoding="utf-8")
+        (self.dir / "book.pdf").write_bytes(b"%PDF-1.4 fake")
         patcher = override_settings(ROOT_URLCONF=__name__, CARD_PASSWORD="snowman",
                                     CARD_DIR=self.dir)
         patcher.enable()
@@ -37,7 +36,6 @@ class GateTests(CardTestBase):
         r = self.client.get("/card-test/")
         self.assertNotContains(r, "<h1>")          # the greeting is only on the card
         self.assertNotContains(r, "video.mp4")
-        self.assertNotContains(r, "paragraph")
         self.assertEqual(r["X-Robots-Tag"], "noindex, nofollow, noarchive")
         self.assertContains(r, 'name="robots" content="noindex')
 
@@ -54,10 +52,7 @@ class GateTests(CardTestBase):
         page = self.client.get("/card-test/")
         self.assertContains(page, "/card-test/file/video.mp4")
         self.assertContains(page, "<h1>Hey, Neighbor!</h1>", html=True)
-        self.assertContains(page, "Read the story")
-        self.assertContains(page, "First &lt;b&gt;paragraph&lt;/b&gt;.")
-        self.assertContains(page, "<h3>Highlights</h3>", html=True)
-        self.assertNotContains(page, "Title")
+        self.assertNotContains(page, "Read the story")
 
     def test_too_many_tries_locks_out(self):
         for _ in range(10):
@@ -112,7 +107,7 @@ class FileTests(CardTestBase):
         self.assertEqual(r["Content-Range"], "bytes */1024")
 
     def test_only_card_files(self):
-        self.assertEqual(self.client.get("/card-test/file/story.txt").status_code, 404)
+        self.assertEqual(self.client.get("/card-test/file/notes.txt").status_code, 404)
         self.assertEqual(self.client.get("/card-test/file/..%2Fx").status_code, 404)
 
     def test_cover(self):
@@ -157,3 +152,20 @@ class CsrfTests(CardTestBase):
         r = browser.post("/card-test/", {"password": "snowman", "csrfmiddlewaretoken": token},
                          HTTP_ORIGIN="http://testserver")
         self.assertEqual(r.status_code, 302)
+
+
+class BookTests(CardTestBase):
+    def test_book_link_and_pdf(self):
+        self.assertNotContains(self.client.get("/card-test/"), "book.pdf")   # not before the password
+        self.assertEqual(self.client.get("/card-test/file/book.pdf").status_code, 404)
+        self.unlock()
+        self.assertContains(self.client.get("/card-test/"), "Open the book (PDF)")
+        r = self.client.get("/card-test/file/book.pdf")
+        self.assertEqual(r["Content-Type"], "application/pdf")
+        self.assertEqual(r["Content-Disposition"],
+                         'inline; filename="Once Upon a Time on Live Oak Way.pdf"')
+
+    def test_no_book_no_link(self):
+        (self.dir / "book.pdf").unlink()
+        self.unlock()
+        self.assertNotContains(self.client.get("/card-test/"), "Open the book")

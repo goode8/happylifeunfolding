@@ -1,6 +1,6 @@
 """The holiday card: one secret link, one shared password.
 
-The video, cover drawing and story text live in settings.CARD_DIR, outside git
+The video, cover drawing and book PDF live in settings.CARD_DIR, outside git
 and outside /static/, so only someone who typed the password can load them.
 """
 import re
@@ -20,7 +20,8 @@ from .models import Card, Note
 UNLOCKED = "card_unlocked"
 REMEMBER_FOR = 60 * 60 * 24 * 120          # stay unlocked about four months
 MAX_TRIES = 10                             # wrong passwords per hour, per address
-FILES = {"video.mp4": "video/mp4", "cover.png": "image/png"}
+FILES = {"video.mp4": "video/mp4", "cover.png": "image/png", "book.pdf": "application/pdf"}
+BOOK_NAME = "Once Upon a Time on Live Oak Way.pdf"
 CHUNK = 64 * 1024
 RANGE = re.compile(r"^bytes=(\d*)-(\d*)$")
 
@@ -61,22 +62,8 @@ def _client(request):
     return request.META.get("HTTP_X_REAL_IP") or request.META.get("REMOTE_ADDR", "")
 
 
-def _story():
-    """The story as (kind, text) blocks: 'h' for a heading, 'p' for a paragraph."""
-    try:
-        text = (settings.CARD_DIR / "story.txt").read_text(encoding="utf-8")
-    except OSError:
-        return []
-    blocks = []
-    for chunk in re.split(r"\n\s*\n", text.strip()):
-        chunk = " ".join(chunk.split())
-        if chunk.startswith("# "):
-            continue                        # the title is already on the page
-        if chunk.startswith("## "):
-            blocks.append(("h", chunk[3:]))
-        elif chunk:
-            blocks.append(("p", chunk))
-    return blocks
+def _has_book():
+    return (settings.CARD_DIR / "book.pdf").is_file()
 
 
 @require_http_methods(["GET", "POST"])
@@ -104,7 +91,7 @@ def card(request):
                                status=403 if error else 200))
 
     return _private(render(request, "card/card.html", {
-        "story": _story(),
+        "has_book": _has_book(),
         "form": NoteForm(),
         "sent": request.session.pop("card_note_sent", False),
     }))
@@ -123,7 +110,7 @@ def note(request):
         request.session["card_note_sent"] = True
         return _private(redirect(reverse("card:card") + "#note"))
     return _private(render(request, "card/card.html", {
-        "story": _story(), "form": form, "sent": False}, status=400))
+        "has_book": _has_book(), "form": form, "sent": False}, status=400))
 
 
 def _file_chunks(handle, remaining):
@@ -171,6 +158,9 @@ def card_file(request, name):
     else:
         response = FileResponse(path.open("rb"), content_type=content_type)
 
+    if name == "book.pdf":
+        # Open in the browser's PDF viewer, and save under a friendly name.
+        response["Content-Disposition"] = f'inline; filename="{BOOK_NAME}"'
     response["Accept-Ranges"] = "bytes"
     response["Cache-Control"] = "private, max-age=86400"
     return _private(response)

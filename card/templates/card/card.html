@@ -31,15 +31,12 @@
   .deck.played ~ .after { display: block; }
   .after button { background: var(--sage); }
 
-  .story { margin: 28px 0 0; background: #fff; border: var(--line); border-radius: 14px;
-           box-shadow: var(--fold); padding: 4px 18px; }
-  .story summary { list-style: none; font-size: 1.2rem; font-weight: 700; min-height: 60px;
-                   display: flex; align-items: center; gap: 10px; cursor: pointer; }
-  .story summary::-webkit-details-marker { display: none; }
-  .story summary::before { content: "▸"; font-size: 1.4rem; line-height: 1; transition: transform .15s ease; }
-  .story[open] summary::before { transform: rotate(90deg); }
-  .story h3 { font-size: 1.2rem; margin: 22px 0 6px; }
-  .story .last { font-weight: 700; }
+  .book-link {
+    display: flex; align-items: center; justify-content: center; min-height: 60px; margin: 28px 0 0;
+    font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none;
+    background: var(--gold); border: var(--line); border-radius: 12px; box-shadow: var(--fold);
+  }
+  .book-link:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
 
   .thanks { background: var(--sage); border: var(--line); border-radius: 12px; padding: 12px 16px;
             font-weight: 700; }
@@ -67,13 +64,8 @@
   <button type="button" id="fullscreen">Watch full screen</button>
 </div>
 
-{% if story %}
-<details class="story">
-  <summary>Read the story</summary>
-  {% for kind, text in story %}
-    {% if kind == "h" %}<h3>{{ text }}</h3>{% else %}<p{% if forloop.last %} class="last"{% endif %}>{{ text }}</p>{% endif %}
-  {% endfor %}
-</details>
+{% if has_book %}
+<a class="book-link" href="{% url 'card:file' 'book.pdf' %}" target="_blank" rel="noopener">📖 Open the book (PDF)</a>
 {% endif %}
 
 <section id="note">
