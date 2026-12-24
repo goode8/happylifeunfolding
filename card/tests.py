@@ -52,7 +52,7 @@ class GateTests(CardTestBase):
         page = self.client.get("/card-test/")
         self.assertContains(page, "/card-test/file/video.mp4")
         self.assertContains(page, "<h1>Hey, Neighbor!</h1>", html=True)
-        self.assertNotContains(page, "Read the story")
+        self.assertContains(page, "Read the story")
 
     def test_too_many_tries_locks_out(self):
         for _ in range(10):
@@ -159,7 +159,7 @@ class BookTests(CardTestBase):
         self.assertNotContains(self.client.get("/card-test/"), "book.pdf")   # not before the password
         self.assertEqual(self.client.get("/card-test/file/book.pdf").status_code, 404)
         self.unlock()
-        self.assertContains(self.client.get("/card-test/"), "Open the book (PDF)")
+        self.assertContains(self.client.get("/card-test/"), "Read the story")
         r = self.client.get("/card-test/file/book.pdf")
         self.assertEqual(r["Content-Type"], "application/pdf")
         self.assertEqual(r["Content-Disposition"],
@@ -168,4 +168,4 @@ class BookTests(CardTestBase):
     def test_no_book_no_link(self):
         (self.dir / "book.pdf").unlink()
         self.unlock()
-        self.assertNotContains(self.client.get("/card-test/"), "Open the book")
+        self.assertNotContains(self.client.get("/card-test/"), "Read the story")
