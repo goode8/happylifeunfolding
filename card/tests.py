@@ -52,6 +52,7 @@ class GateTests(CardTestBase):
         page = self.client.get("/card-test/")
         self.assertContains(page, "/card-test/file/video.mp4")
         self.assertContains(page, "<h1>Hey, Neighbor!</h1>", html=True)
+        self.assertContains(page, "Salamander Grand Piano")       # music credit (CC BY 3.0)
         self.assertContains(page, "Read the story")
 
     def test_too_many_tries_locks_out(self):
