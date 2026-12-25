@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import path, reverse
+from django.utils.html import format_html
 from .models import App, ContactMessage
 
 @admin.register(ContactMessage)
@@ -43,9 +44,12 @@ class AppAdmin(admin.ModelAdmin):
     list_filter = ['category', 'is_published']
     search_fields = ['name', 'tagline']
     prepopulated_fields = {'slug': ('name',)}
+    readonly_fields = ['logo']
     fieldsets = (
         ('Core', {
-            'fields': ('name', 'slug', 'emoji', 'category', 'tagline', 'description', 'accent_color')
+            'fields': ('name', 'slug', 'logo', 'emoji', 'category', 'tagline', 'description', 'accent_color'),
+            'description': 'The logo is the file core/static/core/images/&lt;slug&gt;.png. '
+                           'If it is missing, the site shows the emoji instead.',
         }),
         ('Store Links', {
             'fields': ('product_url', 'product_url_label', 'app_store_url', 'play_store_url', 'support_email')
@@ -58,3 +62,17 @@ class AppAdmin(admin.ModelAdmin):
             'fields': ('is_published', 'order')
         }),
     )
+
+    @admin.display(description='Logo')
+    def logo(self, obj):
+        if not obj or not obj.slug:
+            return 'Save first, then check back here.'
+        url = obj.icon_url
+        if url:
+            return format_html(
+                '<img src="{}" alt="" width="48" height="48" style="object-fit:contain;'
+                'vertical-align:middle"> Found <code>{}</code>', url, obj.icon_path)
+        return format_html(
+            '⚠️ No logo found. Add <code>core/static/{}</code>, push it, then run '
+            '<code>python manage.py collectstatic</code> on the server and Reload. '
+            'Until then the site shows the emoji ({}).', obj.icon_path, obj.emoji)

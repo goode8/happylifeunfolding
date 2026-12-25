@@ -815,3 +815,8 @@ img { max-width: 100%; display: block; }
   .detail-visual { display: none; }
   .footer-inner { align-items: center; }
 }
+
+/* Emoji shown when an app has no logo image yet (see App.icon_url). */
+.icon-emoji { font-size: 32px; line-height: 1; }
+.detail-icon .icon-emoji { font-size: 44px; }
+.app-badge-icon .icon-emoji { font-size: 60px; }

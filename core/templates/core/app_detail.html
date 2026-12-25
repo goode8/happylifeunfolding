@@ -11,7 +11,7 @@
 
 <div class="detail-hero">
   <div class="detail-content">
-    <div class="detail-icon" style="background: {{ app.accent_color }}20"><img src="{% static app.icon_path %}" alt="{{ app.name }}"></div>
+    <div class="detail-icon" style="background: {{ app.accent_color }}20">{% if app.icon_url %}<img src="{{ app.icon_url }}" alt="{{ app.name }}">{% else %}<span class="icon-emoji" role="img" aria-label="{{ app.name }}">{{ app.emoji }}</span>{% endif %}</div>
     <h1>{{ app.name }}</h1>
     <p class="detail-tagline">{{ app.tagline }}</p>
     <div class="detail-description">{{ app.description|linebreaksbr }}</div>
@@ -42,7 +42,7 @@
 
   <div class="detail-visual">
     <div class="app-badge" style="--accent: {{ app.accent_color }}">
-      <div class="app-badge-icon"><img src="{% static app.icon_path %}" alt="{{ app.name }}"></div>
+      <div class="app-badge-icon">{% if app.icon_url %}<img src="{{ app.icon_url }}" alt="{{ app.name }}">{% else %}<span class="icon-emoji" role="img" aria-label="{{ app.name }}">{{ app.emoji }}</span>{% endif %}</div>
       <div class="app-badge-name">{{ app.name }}</div>
       <div class="app-badge-cat">{{ app.get_category_display }}</div>
     </div>

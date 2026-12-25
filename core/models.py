@@ -56,6 +56,24 @@ class App(models.Model):
     def icon_path(self):
         return f'core/images/{self.slug}.png'
 
+    @property
+    def icon_url(self):
+        """The logo's URL, or "" if there's no core/static/core/images/<slug>.png.
+
+        On the live site a missing logo (or one added without running
+        collectstatic) makes {% static %} raise, which used to crash every page
+        that lists apps. Now templates show the app's emoji instead.
+        """
+        from django.conf import settings
+        from django.contrib.staticfiles import finders
+        from django.templatetags.static import static
+        if settings.DEBUG and not finders.find(self.icon_path):
+            return ''
+        try:
+            return static(self.icon_path)
+        except ValueError:
+            return ''
+
     def get_absolute_url(self):
         from django.urls import reverse
         return reverse('app_detail', kwargs={'slug': self.slug})
