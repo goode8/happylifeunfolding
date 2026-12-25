@@ -8,7 +8,6 @@ from pathlib import Path
 
 from django.http import FileResponse, Http404
 from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
 
 from tia_animals.models import Animal, Fact as AnimalFact, AnimalSuggestion
 from tia_phylo.models import PhyloAnimal, PhyloAnimalLineage, PhyloLineageNode
@@ -218,12 +217,10 @@ def _get_game_options(correct_mya, all_myos, rng):
     rng.shuffle(options)
     return options
 
-@login_required
 def play_hub(request):
     return render(request, 'tia_core/play.html', {'active_tab': 'play'})
 
 
-@login_required
 def game(request):
     today = date.today()
     day_number = (today - GAME_EPOCH).days + 1
@@ -372,7 +369,6 @@ def _compute_lca(a_id, b_id):
     return animal_a, animal_b, path_a, path_b, lca_node, divergence
 
 
-@login_required
 def explore(request):
     all_animals = list(
         PhyloAnimal.objects.order_by('common_name')
@@ -463,7 +459,6 @@ def _explore_facts(request, context):
 
 # ── Credits ───────────────────────────────────────────────────────────────────
 
-@login_required
 def credits(request):
     animals = list(
         PhyloAnimal.objects
@@ -509,7 +504,6 @@ def credits(request):
 
 # ── Suggest an animal ────────────────────────────────────────────────────────
 
-@login_required
 def suggest_animal(request):
     submitted = False
     if request.method == 'POST':
@@ -546,7 +540,6 @@ def _first_sentence(text):
     return (sentence + '.') if sentence else ''
 
 
-@login_required
 def creature_of_day(request):
     today = date.today()
     day_number = (today - GAME_EPOCH).days + 1
@@ -722,7 +715,6 @@ def _obscure_name(text, common_name):
     return text
 
 
-@login_required
 def match_up(request):
     today = date.today()
     day_number = (today - GAME_EPOCH).days + 1
@@ -791,7 +783,6 @@ def match_up(request):
     })
 
 
-@login_required
 def before_mammals(request):
     return render(request, 'tia_core/before_mammals.html', {
         'rounds_json': json.dumps(BEFORE_MAMMALS_ROUNDS),
@@ -1067,7 +1058,6 @@ PANGAEA_TO_NOW_ROUNDS = [
 ]
 
 
-@login_required
 def pangaea_to_now(request):
     return render(request, 'tia_core/pangaea_to_now.html', {
         'rounds_json': json.dumps(PANGAEA_TO_NOW_ROUNDS),
@@ -1299,7 +1289,6 @@ EXTINCTION_EVENTS_ROUNDS = [
 ]
 
 
-@login_required
 def extinction_events(request):
     return render(request, 'tia_core/extinction_events.html', {
         'rounds_json': json.dumps(EXTINCTION_EVENTS_ROUNDS),

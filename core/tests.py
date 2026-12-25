@@ -58,3 +58,53 @@ class MissingLogoTests(TestCase):
         self.assertContains(r, "No logo found")
         r = self.client.get(reverse("admin:core_app_change", args=[found.pk]))
         self.assertContains(r, "Found <code>core/images/romaine-calm.png</code>")
+
+
+class TiaMenuTests(TestCase):
+    """Tia T-Rex has no bottom menu: everything is on the Play page, and every
+    other page has its own way back to it."""
+
+    from pathlib import Path
+    DIR = Path(__file__).resolve().parent.parent / "tia_core" / "templates" / "tia_core"
+
+    def read(self, name):
+        return (self.DIR / name).read_text()
+
+    def test_no_page_has_the_old_bottom_menu(self):
+        for page in self.DIR.glob("*.html"):
+            self.assertNotIn("<nav", page.read_text(), page.name)
+
+    def test_every_page_can_get_home(self):
+        for page in self.DIR.glob("*.html"):
+            if page.name != "play.html":
+                text = page.read_text()
+                self.assertTrue("url 'play'" in text or "PLAY_URL" in text, page.name)
+
+    def test_play_page_has_lookup_first_under_explore_and_credits_last(self):
+        text = self.read("play.html")
+        explore = text.index("Explore and Learn\n      </h2>")
+        order = [text.index(s) for s in ("Animal Lookup", "Pangaea to Now",
+                                          "Extinction Events", "Before Mammals",
+                                          "url 'credits'")]
+        self.assertLess(explore, order[0])
+        self.assertEqual(order, sorted(order))
+        self.assertIn("Search any animal in the game", text)
+        self.assertIn("🔍", text)
+
+    def test_play_page_footer_has_kofi_and_brewing_but_not_buy_me_a_coffee(self):
+        text = self.read("play.html")
+        self.assertIn("https://ko-fi.com/happylifeunfolding", text)
+        self.assertIn("See what else is brewing", text)
+        self.assertNotIn("buymeacoffee", text)
+
+
+class NoBuyMeACoffeeTests(TestCase):
+    """The Buy Me a Coffee account can't be logged into, so the button is gone; Ko-fi stays."""
+
+    def test_footer_and_about_page(self):
+        from pathlib import Path
+        folder = Path(__file__).resolve().parent / "templates" / "core"
+        for name in ["base.html", "about.html"]:
+            text = (folder / name).read_text()
+            self.assertNotIn("buymeacoffee", text, name)
+            self.assertIn("ko-fi.com/happylifeunfolding", text, name)
