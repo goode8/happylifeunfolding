@@ -17,6 +17,9 @@
   background: var(--surface2) !important;
 }
 
+/* Dark is also the fallback: if data-theme is ever missing or unexpected
+   (Django admin saves "auto" under the same browser storage), colors still show. */
+:root,
 [data-theme="dark"] {
   --bg:        #0a0a0f;
   --surface:   #13131a;

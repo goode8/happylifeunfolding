@@ -108,3 +108,21 @@ class NoBuyMeACoffeeTests(TestCase):
             text = (folder / name).read_text()
             self.assertNotIn("buymeacoffee", text, name)
             self.assertIn("ko-fi.com/happylifeunfolding", text, name)
+
+
+class ThemeColorTests(TestCase):
+    """Django admin saves theme="auto" in the same browser storage. The site used to
+    read it, match no color rules, and show a page with no colors until you toggled."""
+
+    def read(self, *parts):
+        from pathlib import Path
+        return Path(__file__).resolve().parent.joinpath(*parts).read_text()
+
+    def test_dark_colors_are_the_fallback(self):
+        self.assertIn(':root,\n[data-theme="dark"] {', self.read("static", "core", "css", "main.css"))
+
+    def test_site_uses_its_own_key_and_ignores_auto(self):
+        js = self.read("static", "core", "js", "main.js")
+        self.assertIn("const THEME_KEY = 'hlu-theme';", js)
+        self.assertIn("(t === 'light' || t === 'dark') ? t : 'dark'", js)
+        self.assertNotIn("localStorage.setItem('theme'", js)
