@@ -91,10 +91,18 @@ class TiaMenuTests(TestCase):
         self.assertIn("Search any animal in the game", text)
         self.assertIn("🔍", text)
 
+    def test_lineage_uses_quick_time_machine_not_slow_flipbook(self):
+        text = self.read("game.html")
+        self.assertIn("function runTimeMachine", text)
+        self.assertNotIn("runFlipbook", text)
+        self.assertIn("Tap to skip", text)
+        # The Next bar must exist before the script that hides it runs
+        self.assertLess(text.index('id="next-bar"'), text.index("const rounds"))
+
     def test_play_page_footer_has_kofi_and_brewing_but_not_buy_me_a_coffee(self):
         text = self.read("play.html")
         self.assertIn("https://ko-fi.com/happylifeunfolding", text)
-        self.assertIn("See what else is brewing", text)
+        self.assertIn('href="https://www.happylifeunfolding.com"', text)   # "what else is brewing" link
         self.assertNotIn("buymeacoffee", text)
 
 

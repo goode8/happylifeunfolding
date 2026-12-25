@@ -50,12 +50,20 @@
     .credit-card {
       width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto;
     }
+    /* A-Z letters shrink to fit the screen height, so the column never needs a scroll bar.
+       --az-rows (set on #az-sidebar) is the number of letters plus the two labels; the sidebar
+       is the screen height minus 4rem at the bottom, and each letter has 2px of padding. */
+    #az-sidebar { --az-size: min(0.6875rem, calc((100vh - 5rem) / var(--az-rows) - 2px)); }
+    @supports (height: 100dvh) {
+      #az-sidebar { --az-size: min(0.6875rem, calc((100dvh - 5rem) / var(--az-rows) - 2px)); }
+    }
+    #az-sidebar .az-btn { font-size: var(--az-size); line-height: 1; }
   </style>
 </head>
 <body class="bg-gray-50 font-sans text-gray-900 antialiased min-h-screen">
 <script>history.scrollRestoration = 'manual'; window.scrollTo(0, 0);</script>
 
-<div id="credits-content" class="max-w-2xl mx-auto pl-6 pr-10 py-10 space-y-10">
+<div id="credits-content" class="max-w-2xl mx-auto pl-6 pr-10 pt-10 pb-24 space-y-10">
 
   <!-- ── Header ─────────────────────────────────────────────────────────── -->
   <div>
@@ -70,10 +78,19 @@
   <!-- ── About This App ─────────────────────────────────────────────────── -->
   <section>
     <h2 class="text-xl font-bold mb-2">About This App</h2>
-    <p class="text-gray-500 leading-relaxed">
-      TiaTrex explores the evolutionary connections between species using data
-      from the Open Tree of Life and PhyloPic.
+    <p class="text-gray-500 leading-relaxed mb-3">
+      Every animal alive today, from alpacas to starlings, shares an ancestor with
+      every other one. Tia T-Rex helps you find out how long ago those cousins split apart.
     </p>
+    <p class="text-gray-500 leading-relaxed mb-4">
+      It covers 462 animals and more than 1,800 facts. The evolutionary tree comes from
+      the Open Tree of Life and the drawings from PhyloPic artists. The facts were gathered
+      from Wikipedia, then read, rewritten and approved one by one by Dawn.
+    </p>
+    <a href="{% url 'suggest_animal' %}"
+       class="inline-flex items-center gap-2 font-semibold text-[15px] text-gray-900 bg-white border border-gray-200 rounded-xl shadow-sm px-4 py-2.5 hover:bg-gray-100">
+      <span aria-hidden="true">🦖</span> Suggest an animal to add
+    </a>
   </section>
 
   <!-- ── Data Sources ───────────────────────────────────────────────────── -->
@@ -340,8 +357,9 @@
 </div>
 
 <!-- A-Z sidebar -->
-<div id="az-sidebar" class="fixed right-0 top-0 bottom-16 z-20 flex flex-col justify-center pointer-events-none">
-  <div class="flex flex-col items-center pointer-events-auto pr-1 overflow-y-auto max-h-full">
+<div id="az-sidebar" class="fixed right-0 top-0 bottom-16 z-20 flex flex-col justify-center pointer-events-none"
+     style="--az-rows: {{ az_rows }}">
+  <div class="flex flex-col items-center pointer-events-auto pr-1 overflow-hidden max-h-full">
 
     <!-- Animals -->
     <div class="text-[0.5rem] font-bold text-gray-400 uppercase tracking-widest leading-none mb-1 mt-1">Animals</div>
@@ -369,19 +387,25 @@
 </div>
 
 
-<!-- Back to top -->
-<button id="back-to-top"
-        onclick="window.scrollTo({top:0,behavior:'smooth'})"
-        class="fixed bottom-20 right-6 w-10 h-10 rounded-full bg-gray-800 text-white
-               flex items-center justify-center shadow-lg opacity-0 pointer-events-none
-               transition-opacity duration-200 hover:bg-gray-700"
-        aria-label="Back to top">
-  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
-       viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
-       stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="18 15 12 9 6 15"/>
-  </svg>
-</button>
+<!-- Floating bar after scrolling: back to the Tia menu, or back to the top. It sits in the
+     space below the A-Z sidebar (which stops 4rem above the bottom). -->
+<div id="back-to-top"
+     class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center bg-white border border-gray-200
+            rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200
+            text-sm font-semibold text-gray-800 whitespace-nowrap">
+  <a href="{% url 'play' %}" class="flex items-center gap-1 px-4 py-2.5 hover:text-gray-500">
+    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    Tia T-Rex
+  </a>
+  <span class="w-px h-5 bg-gray-200" aria-hidden="true"></span>
+  <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+          class="flex items-center gap-1 px-4 py-2.5 hover:text-gray-500">
+    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+    Top
+  </button>
+</div>
 
 <script>
   // ── Search ───────────────────────────────────────────────────────────────

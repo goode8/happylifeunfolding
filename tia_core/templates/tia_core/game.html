@@ -16,12 +16,37 @@
       100% { transform: scale(1); }
     }
     .answer-pop { animation: pop 0.38s ease-out forwards; }
+
+    /* ── Lineage time machine ── */
+    .tm-card {
+      width: 100%; min-height: 128px; padding: 14px 10px; background: #fff; border: 1px solid #e5e7eb;
+      border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; transition: filter .15s, opacity .15s;
+    }
+    .tm-card.spinning { filter: blur(1.2px); opacity: .75; }
+    .tm-card.stopped { border-color: #fcd34d; background: #fffbeb; }
+    .tm-lane { transition: transform .45s cubic-bezier(.5, 0, .3, 1), opacity .45s; }
+    #tm-lanes.merge #tm-lane-a { transform: translateX(52%) scale(.85); opacity: 0; }
+    #tm-lanes.merge #tm-lane-b { transform: translateX(-52%) scale(.85); opacity: 0; }
+    .tm-stop {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+      background: #fff; border: 1px solid #fde68a; color: #92400e; font-size: 12px; font-weight: 700;
+      animation: stop-in .35s cubic-bezier(.3, 1.6, .5, 1) both;
+    }
+    @keyframes stop-in { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    #tm-meet.show { animation: meet .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+    @keyframes meet {
+      0% { transform: scale(.5); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); }
+    }
+    .tm-spark { position: absolute; font-size: 20px; pointer-events: none; animation: spark .9s ease-out forwards; }
+    @keyframes spark { from { transform: translate(0, 0) scale(.6); opacity: 1; }
+                       to { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0; } }
   </style>
 </head>
 <body class="bg-white font-sans text-gray-900 antialiased min-h-screen">
 <script>history.scrollRestoration = 'manual'; window.scrollTo(0, 0);</script>
 
-<div class="max-w-lg mx-auto px-4 pt-6 pb-10">
+<div class="max-w-lg mx-auto px-4 pt-6 pb-28">
 
   <!-- Header -->
   <div class="flex items-center justify-between mb-5">
@@ -155,6 +180,15 @@
 
   </div><!-- /end-screen -->
 
+</div>
+
+<!-- Fixed next bar -->
+<div id="next-bar" class="hidden fixed bottom-5 left-0 right-0 z-20 flex justify-center px-6">
+  <button id="next-btn" onclick="nextRound()"
+          class="bg-gray-900 hover:bg-gray-700 active:scale-95 text-white font-bold px-8 py-2.5 rounded-full text-sm shadow-lg transition flex items-center gap-2">
+    <span id="next-label">Next</span>
+    <span class="text-base leading-none">›</span>
+  </button>
 </div>
 
 <script>
@@ -384,20 +418,32 @@ if (saved && saved.current >= N) {
     <!-- Animal pair -->
     <div id="trace-animals" class="grid grid-cols-2 gap-4 mb-4"></div>
 
-    <!-- Flipbook (shown during animation) -->
-    <div id="trace-flipbook" class="grid grid-cols-2 gap-3 mb-4">
-      <div class="flex flex-col items-center">
-        <p id="flip-label-a" class="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-2 truncate w-full text-center"></p>
-        <div id="flip-card-a"
-             class="w-full bg-white border border-gray-200 rounded-2xl p-4 text-center flex flex-col items-center justify-center"
-             style="min-height:130px; transition:transform 0.1s ease-in-out; transform-origin:center;"></div>
+    <!-- Time machine: races back through both family lines, counting the years, and stops
+         where they meet. Tap anywhere to skip to the end. -->
+    <div id="time-machine" class="mb-6">
+      <div class="text-center mb-4">
+        <p id="tm-counter" class="font-black text-amber-600 tabular-nums" style="font-size: 44px; line-height: 1">0</p>
+        <p id="tm-unit" class="text-xs font-semibold uppercase tracking-widest text-amber-700 mt-1">million years ago</p>
       </div>
-      <div class="flex flex-col items-center">
-        <p id="flip-label-b" class="text-xs font-semibold text-purple-400 uppercase tracking-wider mb-2 truncate w-full text-center"></p>
-        <div id="flip-card-b"
-             class="w-full bg-white border border-gray-200 rounded-2xl p-4 text-center flex flex-col items-center justify-center"
-             style="min-height:130px; transition:transform 0.1s ease-in-out; transform-origin:center;"></div>
+
+      <div id="tm-lanes" class="grid grid-cols-2 gap-3">
+        <div class="tm-lane flex flex-col items-center" id="tm-lane-a">
+          <p id="flip-label-a" class="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-2 truncate w-full text-center"></p>
+          <div id="flip-card-a" class="tm-card"></div>
+        </div>
+        <div class="tm-lane flex flex-col items-center" id="tm-lane-b">
+          <p id="flip-label-b" class="text-xs font-semibold text-purple-400 uppercase tracking-wider mb-2 truncate w-full text-center"></p>
+          <div id="flip-card-b" class="tm-card"></div>
+        </div>
       </div>
+
+      <!-- Familiar stops along the way, e.g. "🦖 Dinosaurs · 243 mya" -->
+      <div id="tm-stops" class="flex flex-wrap justify-center gap-2 mt-4"></div>
+
+      <!-- They meet! -->
+      <div id="tm-meet" class="hidden mt-2 flex flex-col items-center text-center py-5 px-4 bg-amber-50 border border-amber-200 rounded-2xl"></div>
+
+      <p id="tm-skip" class="text-center text-xs text-gray-400 mt-4">Tap to skip</p>
     </div>
 
     <!-- Full tree (revealed after animation) -->
@@ -462,16 +508,12 @@ function openTrace() {
   document.getElementById('trace-animals').innerHTML =
     animalCard(r.animal_a) + animalCard(r.animal_b);
 
-  // Flipbook labels
+  // Lane labels
   document.getElementById('flip-label-a').textContent = r.animal_a.common_name;
   document.getElementById('flip-label-b').textContent = r.animal_b.common_name;
 
-  // Reset visibility
-  const flipbook = document.getElementById('trace-flipbook');
-  const tree     = document.getElementById('trace-tree');
-  flipbook.style.opacity = '1';
-  flipbook.style.transition = '';
-  flipbook.classList.remove('hidden');
+  // Reset the tree
+  const tree = document.getElementById('trace-tree');
   tree.classList.add('hidden');
   tree.style.opacity = '0';
 
@@ -483,61 +525,257 @@ function openTrace() {
   _modal.scrollTop = 0;
   _bottomBar.classList.remove('hidden');
 
-  // Play flipbook, then reveal full tree + scroll to LCA
-  runFlipbook(r, () => {
-    flipbook.style.transition = 'opacity 0.3s';
-    flipbook.style.opacity = '0';
-
+  // Race back in time, then show the meeting point and the full tree under it.
+  runTimeMachine(r, () => {
     renderFullTree(r);
     tree.classList.remove('hidden');
-
     setTimeout(() => {
-      flipbook.classList.add('hidden');
-      tree.style.transition = 'opacity 0.4s';
+      tree.style.transition = 'opacity 0.5s';
       tree.style.opacity = '1';
-      setTimeout(() => _easeScroll(_modal, _modal.scrollHeight, 1600), 350);
-    }, 300);
+    }, 500);
   });
 }
 
-function runFlipbook(r, onDone) {
-  const pathA  = r.path_a;
-  const pathB  = r.path_b;
-  const maxLen = Math.max(pathA.length, pathB.length);
-  const cardA  = document.getElementById('flip-card-a');
-  const cardB  = document.getElementById('flip-card-b');
+// Friendly names for well-known groups: [nickname, emoji]. The time machine pauses on
+// these, and they show under the Latin name in the tree.
+const CLADE_NICKNAMES = {
+  "Bilateria": ["Animals with a left and right side", "🐛"],
+  "Protostomia": ["Insects, worms & mollusks", "🐌"],
+  "Cnidaria": ["Jellyfish & corals", "🪼"],
+  "Chordata": ["Chordates", "🐟"],
+  "Vertebrata": ["Animals with backbones", "🦴"],
+  "Gnathostomata": ["Animals with jaws", "🦈"],
+  "Osteichthyes": ["Bony fish", "🐟"],
+  "Actinopteri": ["Ray-finned fish", "🐠"],
+  "Sarcopterygii": ["Lobe-finned fish", "🐟"],
+  "Batoidea": ["Rays", "🦈"],
+  "Tetrapoda": ["Four-limbed animals", "🦎"],
+  "Anura": ["Frogs", "🐸"],
+  "Amniota": ["Animals that lay shelled eggs", "🥚"],
+  "Reptilia": ["Reptiles", "🦎"],
+  "Therapsida": ["Mammal-like reptiles", "🐾"],
+  "Lepidosauria": ["Lizards & snakes", "🦎"],
+  "Squamata": ["Lizards & snakes", "🦎"],
+  "Serpentes": ["Snakes", "🐍"],
+  "Testudines": ["Turtles", "🐢"],
+  "Archosauria": ["Ruling reptiles", "🐊"],
+  "Crocodylia": ["Crocodiles", "🐊"],
+  "Pterosauria": ["Pterosaurs", "🦅"],
+  "Dinosauria": ["Dinosaurs", "🦖"],
+  "Saurischia": ["Lizard-hipped dinosaurs", "🦖"],
+  "Ornithischia": ["Bird-hipped dinosaurs", "🦕"],
+  "Sauropoda": ["Long-necked dinosaurs", "🦕"],
+  "Theropoda": ["Meat-eating dinosaurs", "🦖"],
+  "Coelurosauria": ["Feathered dinosaurs", "🪶"],
+  "Aves": ["Birds", "🐦"],
+  "Neognathae": ["Most modern birds", "🐦"],
+  "Palaeognathae": ["Ostriches & kin", "🐦"],
+  "Passeriformes": ["Songbirds", "🐦"],
+  "Strigiformes": ["Owls", "🦉"],
+  "Accipitridae": ["Hawks & eagles", "🦅"],
+  "Anatidae": ["Ducks, geese & swans", "🦆"],
+  "Psittaciformes": ["Parrots", "🦜"],
+  "Spheniscidae": ["Penguins", "🐧"],
+  "Mammalia": ["Mammals", "🐾"],
+  "Monotremata": ["Egg-laying mammals", "🥚"],
+  "Theria": ["Live-birth mammals", "🐾"],
+  "Marsupialia": ["Marsupials", "🦘"],
+  "Placentalia": ["Placental mammals", "🐾"],
+  "Primates": ["Primates", "🐒"],
+  "Hominidae": ["Great apes", "🦍"],
+  "Homo": ["Humans", "🧍"],
+  "Rodentia": ["Rodents", "🐭"],
+  "Lagomorpha": ["Rabbits & hares", "🐇"],
+  "Chiroptera": ["Bats", "🦇"],
+  "Carnivora": ["Carnivores", "🦁"],
+  "Felidae": ["Cats", "🐈"],
+  "Canidae": ["Dogs", "🐕"],
+  "Ursidae": ["Bears", "🐻"],
+  "Mustelidae": ["Weasels & otters", "🦦"],
+  "Pinnipedia": ["Seals & sea lions", "🦭"],
+  "Artiodactyla": ["Even-toed hoofed mammals", "🦌"],
+  "Perissodactyla": ["Odd-toed hoofed mammals", "🐎"],
+  "Cetacea": ["Whales & dolphins", "🐋"],
+  "Xenarthra": ["Sloths, anteaters & armadillos", "🦥"],
+  "Arthropoda": ["Arthropods", "🦀"],
+  "Insecta": ["Insects", "🐞"],
+  "Lepidoptera": ["Butterflies & moths", "🦋"],
+  "Hymenoptera": ["Bees, wasps & ants", "🐝"],
+  "Coleoptera": ["Beetles", "🪲"],
+  "Arachnida": ["Arachnids", "🕷️"],
+  "Araneae": ["Spiders", "🕷️"],
+  "Malacostraca": ["Crabs, lobsters & shrimp", "🦀"],
+  "Mollusca": ["Mollusks", "🐌"],
+  "Cephalopoda": ["Octopus & squid", "🐙"],
+  "Gastropoda": ["Snails & slugs", "🐌"],
+  "Echinodermata": ["Starfish & sea urchins", "⭐"],
+};
 
-  function cardHtml(node, isLca) {
-    const imgEl = node.image_uuid
-      ? `<img src="${PHYLO_IMG_BASE}${node.image_uuid}.png" alt="${node.name}" class="w-14 h-14 object-contain">`
-      : `<div class="w-14 h-14 rounded bg-gray-100"></div>`;
-    const bg   = isLca ? 'bg-amber-50 border-amber-200' : 'bg-gray-50 border-gray-100';
-    const text = isLca ? 'text-amber-700 font-semibold' : 'text-gray-500';
-    return `
-      <div class="w-16 h-16 rounded-xl ${bg} border flex items-center justify-center mb-2">
-        ${imgEl}
-      </div>
-      <p class="text-xs italic ${text} leading-tight">${node.name}</p>`;
+function nickname(name) { return CLADE_NICKNAMES[name] || null; }
+
+function _imgOrBlank(uuid, alt, size) {
+  return uuid
+    ? `<img src="${PHYLO_IMG_BASE}${uuid}.png" alt="${alt}" class="${size} object-contain">`
+    : `<div class="${size} rounded bg-gray-100"></div>`;
+}
+
+let _tmRun = 0;   // bumps each time the trace opens or closes, so an old run stops itself
+
+function runTimeMachine(r, onDone) {
+  const run   = ++_tmRun;
+  const paths = [r.path_a, r.path_b];
+  const cards = [document.getElementById('flip-card-a'), document.getElementById('flip-card-b')];
+  const lanes = document.getElementById('tm-lanes');
+  const counter = document.getElementById('tm-counter');
+  const unit    = document.getElementById('tm-unit');
+  const stopsEl = document.getElementById('tm-stops');
+  const meetEl  = document.getElementById('tm-meet');
+  const skipEl  = document.getElementById('tm-skip');
+
+  // Reset
+  lanes.classList.remove('merge', 'hidden');
+  lanes.style.display = '';
+  stopsEl.innerHTML = '';
+  meetEl.className = 'hidden mt-2 flex flex-col items-center text-center py-5 px-4 bg-amber-50 border border-amber-200 rounded-2xl relative';
+  meetEl.innerHTML = '';
+  skipEl.classList.remove('hidden');
+  counter.textContent = '0';
+  unit.textContent = 'million years ago';
+  cards.forEach(c => c.classList.remove('stopped', 'spinning'));
+
+  // Each lane moves in proportion, so both reach the common ancestor at the same moment.
+  // pos(p) = index into a path at progress p (0 = the animal, 1 = the common ancestor).
+  const pos = (path, p) => Math.min(path.length - 1, Math.floor(p * (path.length - 1) + 1e-9));
+
+  // Familiar stops: nicknamed groups before the meeting point, up to 4, spread out.
+  let stops = [];
+  paths.forEach((path, lane) => path.forEach((node, i) => {
+    if (i === 0 || i === path.length - 1 || !nickname(node.name)) return;
+    if (stops.some(s => s.name === node.name)) return;
+    stops.push({ name: node.name, mya: node.mya, p: i / (path.length - 1) });
+  }));
+  stops.sort((a, b) => a.p - b.p);
+  if (stops.length > 4) {
+    const pick = [];
+    for (let k = 0; k < 4; k++) pick.push(stops[Math.round(k * (stops.length - 1) / 3)]);
+    stops = [...new Set(pick)];
   }
 
-  function flip(cardEl, html) {
-    cardEl.style.transform = 'scaleY(0)';
+  // The newest known date at progress p (dates only grow as we go back).
+  function dateAt(p) {
+    let best = 0;
+    paths.forEach(path => {
+      for (let i = 0; i <= pos(path, p); i++) if (path[i].mya) best = Math.max(best, path[i].mya);
+    });
+    return Math.min(best, r.correct_mya);
+  }
+
+  function showCard(lane, node, final) {
+    const nick = nickname(node.name);
+    cards[lane].innerHTML = `
+      <div class="w-14 h-14 flex items-center justify-center mb-2">${_imgOrBlank(node.image_uuid, node.name, 'w-14 h-14')}</div>
+      <p class="text-xs italic ${final ? 'text-amber-700 font-semibold' : 'text-gray-500'} leading-tight">${node.name}</p>
+      ${nick ? `<p class="text-xs font-semibold text-gray-700 mt-0.5">${nick[1]} ${nick[0]}</p>` : ''}`;
+  }
+
+  function addStop(s) {
+    const nick = nickname(s.name);
+    const el = document.createElement('span');
+    el.className = 'tm-stop';
+    el.textContent = `${nick[1]} ${nick[0]}${s.mya ? ` · ${Math.round(s.mya)} mya` : ''}`;
+    stopsEl.appendChild(el);
+  }
+
+  const TRAVEL = 2200;   // ms of travel, whatever the path length
+  const PAUSE  = 320;    // ms pause on each familiar stop
+  const ease   = t => 1 - Math.pow(1 - t, 3);   // fast start, slow finish
+  let travelled = 0, last = null, pausedUntil = 0, nextStop = 0, shown = [-1, -1], display = 0;
+  let finished = false;
+
+  function finish() {
+    if (finished || run !== _tmRun) return;
+    finished = true;
+    _modal.removeEventListener('pointerdown', skip);
+    skipEl.classList.add('hidden');
+    // Any stops not yet shown appear at once
+    while (nextStop < stops.length) addStop(stops[nextStop++]);
+    paths.forEach((path, lane) => { showCard(lane, path[path.length - 1], true); cards[lane].classList.remove('spinning'); cards[lane].classList.add('stopped'); });
+    counter.textContent = r.correct_mya >= 1 ? Math.round(r.correct_mya).toLocaleString() : formatMya(r.correct_mya).replace(/^~/, '').split(' ')[0];
+    unit.textContent = r.correct_mya >= 1 ? 'million years ago' : formatMya(r.correct_mya).replace(/^~\S+\s/, '');
+
+    // Lanes slide together, then the meeting card pops in
+    lanes.classList.add('merge');
     setTimeout(() => {
-      cardEl.innerHTML = html;
-      cardEl.style.transform = 'scaleY(1)';
-    }, 100);
+      if (run !== _tmRun) return;
+      lanes.style.display = 'none';
+      const nick = nickname(r.lca_name);
+      meetEl.innerHTML = `
+        <p class="text-sm font-black text-amber-600 mb-2">They meet! 🎉</p>
+        <div class="w-20 h-20 rounded-2xl bg-white border border-amber-200 flex items-center justify-center mb-2">
+          ${_imgOrBlank(r.lca_image_uuid, r.lca_name, 'w-16 h-16')}
+        </div>
+        <p class="font-bold text-lg leading-tight">${r.lca_name}</p>
+        ${nick ? `<p class="text-sm font-semibold text-gray-700 mt-0.5">${nick[1]} ${nick[0]}</p>` : ''}
+        <p class="text-amber-700 font-medium text-sm mt-1">${formatMya(r.correct_mya)}</p>
+        ${r.lca_fun_fact ? `<p class="text-gray-600 text-sm mt-3 leading-snug">${r.lca_fun_fact}</p>` : ''}`;
+      meetEl.classList.remove('hidden');
+      meetEl.classList.add('show');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        ['✨', '🎉', '⭐', '✨', '🎉', '⭐'].forEach((ch, k) => {
+          const s = document.createElement('span');
+          const ang = (k / 6) * Math.PI * 2;
+          s.className = 'tm-spark'; s.textContent = ch;
+          s.style.left = '50%'; s.style.top = '40%';
+          s.style.setProperty('--dx', `${Math.cos(ang) * 110}px`);
+          s.style.setProperty('--dy', `${Math.sin(ang) * 70}px`);
+          meetEl.appendChild(s);
+          setTimeout(() => s.remove(), 1000);
+        });
+      }
+      onDone();
+    }, 450);
   }
 
-  let idx = 0;
-  function step() {
-    if (idx >= maxLen) { setTimeout(onDone, 500); return; }
-    const isLca = idx === maxLen - 1;
-    flip(cardA, cardHtml(pathA[Math.min(idx, pathA.length - 1)], isLca));
-    flip(cardB, cardHtml(pathB[Math.min(idx, pathB.length - 1)], isLca));
-    idx++;
-    setTimeout(step, 380);
+  function skip(e) {
+    if (run !== _tmRun) { _modal.removeEventListener('pointerdown', skip); return; }   // an old run
+    if (e.target.closest('button')) return;   // the close button still closes
+    finish();
   }
-  step();
+  _modal.addEventListener('pointerdown', skip);
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+
+  showCard(0, paths[0][0]); showCard(1, paths[1][0]);
+
+  function frame(now) {
+    if (finished || run !== _tmRun) return;
+    if (last === null) last = now;
+    const dt = now - last; last = now;
+    if (now >= pausedUntil) travelled += dt;
+    const t = Math.min(travelled / TRAVEL, 1);
+    const p = ease(t);
+
+    // Reached a familiar stop? Pause on it.
+    if (nextStop < stops.length && p >= stops[nextStop].p) {
+      addStop(stops[nextStop++]);
+      pausedUntil = now + PAUSE;
+    }
+    const pausing = now < pausedUntil;
+
+    paths.forEach((path, lane) => {
+      const i = pos(path, p);
+      if (i !== shown[lane]) { shown[lane] = i; showCard(lane, path[i]); }
+      cards[lane].classList.toggle('spinning', t < 0.6 && !pausing);
+    });
+
+    // Counter rolls smoothly toward the latest known date
+    display += (dateAt(p) - display) * 0.18;
+    counter.textContent = Math.round(display).toLocaleString();
+
+    if (t >= 1) { setTimeout(finish, 250); return; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 }
 
 function renderFullTree(r) {
@@ -553,6 +791,7 @@ function renderFullTree(r) {
           ${imgEl}
         </div>
         <p class="text-xs italic text-gray-600 mt-1 leading-tight">${node.name}</p>
+        ${nickname(node.name) ? `<p class="text-[11px] font-semibold text-gray-700 leading-tight">${nickname(node.name)[1]} ${nickname(node.name)[0]}</p>` : ''}
       </div>
       <div class="w-px h-4 bg-gray-200 mx-auto"></div>`;
   }
@@ -564,6 +803,7 @@ function renderFullTree(r) {
     : `<div class="w-16 h-16 rounded bg-amber-100"></div>`;
 
   tree.innerHTML = `
+    <p class="text-xs font-bold uppercase tracking-widest text-gray-400 text-center mb-1">The whole family tree</p>
     <div class="grid grid-cols-2 gap-4">
       <div class="flex flex-col items-center">
         <div class="w-px h-5 bg-gray-200"></div>
@@ -589,6 +829,7 @@ function renderFullTree(r) {
 }
 
 function closeTrace() {
+  _tmRun++;
   _modal.classList.add('hidden');
   _bottomBar.classList.add('hidden');
 }
@@ -603,14 +844,7 @@ function traceNextRound() {
 }
 </script>
 
-<!-- Fixed next bar -->
-<div id="next-bar" class="hidden fixed bottom-14 left-0 right-0 z-20 flex justify-center px-6 pb-1">
-  <button id="next-btn" onclick="nextRound()"
-          class="bg-gray-900 hover:bg-gray-700 active:scale-95 text-white font-bold px-8 py-2.5 rounded-full text-sm shadow-lg transition flex items-center gap-2">
-    <span id="next-label">Next</span>
-    <span class="text-base leading-none">›</span>
-  </button>
-</div>
+
 
 
 </body>

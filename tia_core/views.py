@@ -286,12 +286,14 @@ def game(request):
         d_a = a_map[lca_id]
         d_b = b_map[lca_id]
         path_a = [
-            {'name': node_map[nid]['name'], 'image_uuid': node_map[nid]['image_uuid'] or ''}
+            {'name': node_map[nid]['name'], 'image_uuid': node_map[nid]['image_uuid'] or '',
+             'mya': div_by_name.get(node_map[nid]['name'])}   # date, if known (for the time-machine counter)
             for nid, d in sorted(a_map.items(), key=lambda x: x[1])
             if d <= d_a and nid in node_map
         ]
         path_b = [
-            {'name': node_map[nid]['name'], 'image_uuid': node_map[nid]['image_uuid'] or ''}
+            {'name': node_map[nid]['name'], 'image_uuid': node_map[nid]['image_uuid'] or '',
+             'mya': div_by_name.get(node_map[nid]['name'])}   # date, if known (for the time-machine counter)
             for nid, d in sorted(b_map.items(), key=lambda x: x[1])
             if d <= d_b and nid in node_map
         ]
@@ -498,6 +500,8 @@ def credits(request):
         'lineage_letters': sorted(l for l, _ in lineage_by_letter),
         'public_domain_count': public_domain_count,
         'attribution_count': attribution_count,
+        # Rows in the A-Z sidebar (letters plus labels), so the letters can shrink to fit.
+        'az_rows': len(animals_by_letter) + len(lineage_by_letter) + 3,
         'active_tab': 'credits',
     })
 
