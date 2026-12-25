@@ -1,8 +1,16 @@
-// Theme toggle — persists to localStorage
+// Theme toggle — persists to localStorage.
+// Uses its own key: Django admin (same site) stores "light"/"dark"/"auto" under
+// "theme", and "auto" used to leave this site with no colors at all.
+const THEME_KEY = 'hlu-theme';
+function savedTheme() {
+  let t = null;
+  try { t = localStorage.getItem(THEME_KEY) || localStorage.getItem('theme'); } catch (e) {}
+  return (t === 'light' || t === 'dark') ? t : 'dark';
+}
 (function () {
   const html = document.documentElement;
   const toggle = document.getElementById('themeToggle');
-  const stored = localStorage.getItem('theme') || 'dark';
+  const stored = savedTheme();
 
   html.setAttribute('data-theme', stored);
   if (toggle) toggle.checked = (stored === 'dark');
@@ -11,7 +19,7 @@
     toggle.addEventListener('change', () => {
       const next = toggle.checked ? 'dark' : 'light';
       html.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     });
   }
 })();

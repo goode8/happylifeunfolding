@@ -13,6 +13,14 @@
 
   <link rel="icon" href="{% static 'core/favicon.ico' %}">
   <link rel="stylesheet" href="{% static 'core/css/main.css' %}">
+  <script>
+    /* Apply the saved light/dark choice before the page draws, so it never flashes
+       the wrong colors. Only "light" or "dark" count; anything else means dark. */
+    try {
+      var t = localStorage.getItem('hlu-theme') || localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
   {% block extra_css %}{% endblock %}
 </head>
 <body>
