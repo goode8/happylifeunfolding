@@ -424,7 +424,7 @@ PLACES = [
           fills="protein", protein="animal"),
         T("Vegetable dish instead of rice",
           "Could I get a vegetable dish instead of the rice? Maybe the eggplant or okra.",
-          "Eggplant and okra soak up the spices. Rice just soaks up the plate.",
+          "Eggplant and okra soak up the spices. Rice just takes up room.",
           s=3, w=2, m=2, fills="veg", low_carb=True),
         T("Cucumber salad", "A side of the cucumber salad, please.",
           "Cucumber, tomato, onion and lemon. Crunch that cools the spice.",
