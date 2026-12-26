@@ -37,11 +37,8 @@ tia_taxonomy/management/commands/seed_divergence_dates.py
 tia_taxonomy/management/commands/seed_divergence_times.py
 tia_taxonomy/management/commands/seed_phylo_divergence.py
 
-# Migrations (keep __init__.py)
-*/migrations/*
-!*/migrations/__init__.py
-# Django boilerplate
-**/__init__.py
+# Migrations and __init__.py files ARE tracked: the server needs the same migrations as
+# the laptop, or pages crash with "no such table".
 
 # Environment variables
 .env
@@ -108,10 +105,6 @@ tia_game/management/
 
 # Developer notes (local only)
 DOCS.md
-# Romaine Calm ships its migrations: they load the starter places and tips.
-!romaine/__init__.py
-!romaine/migrations/
-!romaine/migrations/*.py
 
 # Private files (card video, cover, story). Uploaded to the server by hand.
 /private/
